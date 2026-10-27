@@ -39,4 +39,4 @@
 - [Gemma4 E4B AIME26 repro](gemma4-e4b-aime26-repro.md) — reproduce model-card 42.5% AIME 2026 no tools; MathArena prompt, 30x16 @32k, pool AIME after VEROSFT on v5p-32 (10-25)
 - [Qwen3.8 Vero SFT distillation](qwen38-vero-sft-distillation.md) — target 60k distinct solved prompts/domain after filter; v6 distills all 200k rows (10-26)
 - [26B-A4B AIME Europe exception](gemma4-26b-a4b-aime-europe-exception.md) — that eval may use euw4 v6e-8 (files stay in Europe bucket); may delete cached Qwen on hosts if disk short (10-27)
-- [Controller archive storage map](controller-archive-storage-map.md) — 2026-10-27: old folders tarred to gs://rebecca_east5/controller-archive-20261027/ (README.md = map); code on GitHub wip/keep branches for vis-della
+- [Controller archive storage map](controller-archive-storage-map.md) — 2026-10-27: old folders tarred to gs://rebecca_east5/controller-archive-20261027/ (README.md = map); code on GitHub wip/keep branches for vis-della; agent files in private repo chenyenru/jobman-agents
