@@ -1,0 +1,42 @@
+- [TPU health checks are rebecca-only](tpu-health-checks-rebecca-only.md) — only count TPUs whose name contains "rebecca"; the shared project has other users' slices.
+- [Cross-region resume: 10-step rule](cross-region-resume-10-step-rule.md) — within 10 steps resume from the region-local checkpoint; beyond, wait for region-local capacity (HF publishing forbidden).
+- [Weekly slides: use own template](weekly-slides-use-own-template.md) — build update decks in Google Slides from a copy of the last weekly deck; Mac shortcuts
+- [MaxText inference KV cache scales with slice size](maxtext-inference-kv-cache-scales-with-slice.md) — decode batch = per_device_batch_size × devices, cache unsharded on batch; use 0.25 on v6e-32.
+- [Daily GCP budget cap](daily-gcp-budget-cap.md) — rebecca's vision-mix spend must stay <$10/day (ban risk), target <$5/day; TPUs free (TRC); storage/ops/egress are what bill.
+- [Gemma GRPO fp32 restart](gemma-grpo-fp32-restart.md) — stopturn4096-fp32-v5p64-20261001: fresh run with fp32 master weights on v5p-64 (bf16 weights couldn't absorb 5e-7 updates); old bf16 controller must be stopped by the user.
+- [tunix shard_input scores wrong rows on multi-host meshes](grpo-vllm-offload-required.md) — missing global_shape re-stacks the batch; v5p-64 FSDP16xTP2 rows 64-127 got rows 0-63's ref logps (KL~10); fixed by gemma_shard_input_fix; handoff in grpo-gsm8k-20260912/STATUS.md
+- [Follow Jobman TPU replacements](follow-jobman-tpu-replacements.md) — named Jobman TPU includes its renamed recovery replacements (granted for R1-KL run 2026-10-02)
+- [zhuangl-v5p-64 re-granted](zhuangl-v5p-64-released.md) — us-central1-a v5p-64; released 2026-10-04, usable again from 2026-10-09; workers wiped, needs restaging
+- [Never read credential files](never-read-credential-files.md) — no opening key/env files even for length/boolean checks; diagnose from API errors, give user a self-check command
+- [sft-rl-code research repo](sft-rl-code-repo.md) — chenyenru/sft-rl-code + private maxtext mirror + tunix fork; sft-rl/pinned vs sft-rl/main branches; fixes as fork commits
+- [Qwen3.5-4B DeepScaleR GRPO run](qwen35-deepscaler-grpo-run.md) — (archived) CANCELLED 2026-10-20 (ABANDONED, supervisor disabled, durable step 190 kept); its 13 v6e-32 assignments moved to the Gemma4 9.8k SFT
+- [Never publish to Hugging Face](never-publish-to-huggingface.md) — no HF uploads/relays for any experiment; now also in AGENTS.md
+- [Qwen3-VL-8B Geo3K GRPO run](qwen3vl-8b-geo3k-grpo-run.md) — zhuangl-v5p-64; v3 PAUSED, optimized code merged+staged (~530 s/step vs 860); user wants more optimization first; handoff analysis/OPTIMIZATION-HANDOFF-2.md
+- [Keep capacity requests; reassign only](keep-capacity-requests-reassign-only.md) — never stop/delete Jobman TPU capacity holds; only change which experiment a capacity is associated with
+- [v6e-32 split sub-slice failed](v6e32-split-subslice-failed.md) — two-half TPU_PROCESS_BOUNDS split of a v6e-32 failed init on hosts 0-3 and preceded maintenance events; removed, do not retry
+- [No cross-region test staging](no-cross-region-test-staging.md) — run tests only on us-east5 capacity; even SSH code staging to Europe counts as cross-region
+- [olmo3/countqa retired](olmo3-countqa-retired.md) — (archived) 2026-10-12: dirs deleted, olmo3 units deleted; olmo3-named Jobman TPU queues kept as capacity for other experiments
+- [GSM8K budget metrics](gsm8k-budget-metrics.md) — SFT-vs-RL chip-h/FLOPs/tokens in gsm8k-budget-metrics-20261012; instrumented RL re-run pending; cloned GRPO controllers steal reserved TPUs
+- [Stopped launchers must be disabled](stopped-launchers-must-be-disabled.md) — 10-10 stop-only launchers revived on reboot, saturated controller; all disabled 2026-10-12
+- [Qwen3.5 GSM8K GRPO run](qwen35-gsm8k-grpo-run.md) — Gemma-recipe mirror on Qwen3.5-4B, priority on east5-a v5p-64, DeepScaleR paused for it
+- [Controller log retention](controller-log-retention.md) — gcloud logs cleaned hourly with 6h retention, journald capped at 500M (2026-10-15); file logging kept on by choice
+- [Qwen3.5 GRPO cross-attempt retention](qwen35-grpo-cross-attempt-retention.md) — supervisors delete superseded earlier-attempt checkpoints after an observed verification; restarts delete nothing
+- [KL-off RL-Zero run](rlzero-beta0-run.md) — beta=0 RL-Zero GRPO r1 COMPLETED 233/233 (10-21, its slices went to the 9.8k eval) + replicate r2 PAUSED at step 40; GSM8K eval: [[rlzero-beta0-gsm8k-eval]]
+- [Gemma4 PostTraining9.8k SFT](gemma4-posttraining98k-sft-run.md) — 26B-A4B base, 618 updates seq 8192, us-east5 idle-unreserved only; 2-host slices mix epochs; eval manifest v1; owns the 13 ex-DeepScaleR v6e-32 assignments (10-20)
+- [Evals use the repo MaxText/tunix](evals-use-repo-maxtext-tunix.md) — build eval runtimes on sft-rl-code submodules + fork commits, not the old cc79eb8b runtime; TF 2.20.0/text 2.20.1 pin
+- [Gemma4 pt98k eval runner](gemma4-pt98k-eval-runner.md) — manifest v8 8fcdaccd (turn-cut sensitivity; init-memory fix; v6e-32 validated by same-hardware control); COMPLETE 10-22: held-out base 43 → SFT 131/140/140; AIME ≤2/60; unit gemma4-pt98k-eval-supervisor; base inspection needs inspection-approved.json; worktree sft-rl-code-gemma4-pt98k-eval
+- [Gemma4 pt98k RLVR runs A/B/C](gemma4-pt98k-rlvr-runs.md) — CANCELLED 10-26 (ABANDONED; final weights only kept; reservations pending user); SFT309/SFT103/base RL-Zero, beta 0; shared us-east5 TPU pool (pool.json, A > B > C) since 10-22; edit controllers in a scratch copy
+- [Capacity handoff tool](capacity-handoff-tool.md) — reassign TPU slots with controller/capacity-handoff/capacity_handoff.py (board + central reservation under one lock), never ad-hoc scripts
+- [SFT/RL domain-mix plan](sft-rl-domain-mix-plan.md) — per-domain dataset picks (SCP-116K for science), two-teacher design, deadline end Jan 2027
+- [NRP teacher trial](nrp-teacher-trial.md) — 2026-10-22/23: NRP 20-min request cap + fair use → 8–30 traces/h; MiniMax-M2.7 the only free non-DeepSeek pick; 50k traces needs NRP bulk deal or paid API
+- [Pool TPUs per region](pool-tpus-per-region.md) — a region's TPUs are shared by the active runs to maximize throughput; us-east5 priority now just VEROSFT (SAMP/KL abandoned 10-27)
+- [Gemma4 OpenR1-Math full SFT](gemma4-openr1-math-sft-run.md) — 1 full-data OpenR1 run, grid-first order, linear decay, 16k, 1 epoch; pinned 78/156/312/624/1248; ACTIVE; first in the east5 pool (SFT > A > B > C) once pool.json lists it (10-22)
+- [KL-off RL-Zero GSM8K eval](rlzero-beta0-gsm8k-eval.md) — r1 s233 GSM8K held-out (RL prompt + standard), registered 10-23, TOP of us-east5 pool (EVAL > SFT > A > B > C); remove EVAL from pool.json when done
+- [Status command + direct reporting](status-command-and-direct-reporting.md) — answer status with `exp-status`; hourly digest session pushes changes; run sessions push-notify the user directly
+- [Controller disk headroom](controller-disk-headroom.md) — 10-23 03:34 disk-full silently halted TPU recovery; keep >8 GB free, check status freshness not just is-active
+- [DeepSeek V4.1 Flash domain run](deepseek-v41-flash-domains-run.md) — 2026-10-23 COMPLETE: 1,000 Qs (200/domain), 654/900 graded correct, $4.12; results in summary.json
+- [Qwen3.8-27B Vero ChartQA eval](qwen38-vero-chartqa-eval.md) — TOP of us-east5 pool (CHARTQA > EVAL > ...) since 10-23; vLLM-TPU 0.31.0 per-host engines; unit qwen38-27b-vero-chartqa
+- [Gemma4 E4B AIME26 repro](gemma4-e4b-aime26-repro.md) — reproduce model-card 42.5% AIME 2026 no tools; MathArena prompt, 30x16 @32k, pool AIME after VEROSFT on v5p-32 (10-25)
+- [Qwen3.8 Vero SFT distillation](qwen38-vero-sft-distillation.md) — target 60k distinct solved prompts/domain after filter; v6 distills all 200k rows (10-26)
+- [26B-A4B AIME Europe exception](gemma4-26b-a4b-aime-europe-exception.md) — that eval may use euw4 v6e-8 (files stay in Europe bucket); may delete cached Qwen on hosts if disk short (10-27)
+- [Controller archive storage map](controller-archive-storage-map.md) — 2026-10-27: old folders tarred to gs://rebecca_east5/controller-archive-20261027/ (README.md = map); code on GitHub wip/keep branches for vis-della

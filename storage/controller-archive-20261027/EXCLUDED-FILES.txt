@@ -1,0 +1,7 @@
+geo3k-8b-v3-v5p64-20261011/analysis/integ-cb/extra.env
+geo3k-8b-v3-v5p64-20261011/analysis/integ-timing/extra.env
+geo3k-8b-v3-v5p64-20261011/analysis/integ-timing/attempt7-full-candidate/extra.env
+geo3k-8b-v3-v5p64-20261011/analysis/nonfinite-lagged/extra.env
+geo3k-8b-v3-v5p64-20261011/analysis/integ-p384/extra.env
+geo3k-8b-v3-v5p64-20261011/analysis/nonfinite-off/extra.env
+tpu-utilization-20260917/rebecca-credential-copy-authorization.json
