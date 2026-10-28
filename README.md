@@ -11,6 +11,8 @@ context as the old us-east5 controller (`rebecca-us-east5-jobman-controller-2`).
 | `skills/exp-status/` | `exp-status` skill (one-command experiment status) | `~/.claude/skills/exp-status/` |
 | `storage/controller-archive-20261027/` | Map of the 2026-10-27 cleanup: what was archived to `gs://rebecca_east5`, what stayed, which GitHub branches hold the code | read in place |
 
+Moving to a new controller: follow `MIGRATION-VIS-DELLA.md`.
+
 Start with `storage/controller-archive-20261027/STORAGE-MAP.md` when looking for
 an old experiment folder or the code a run used.
 
