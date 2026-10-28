@@ -10,7 +10,7 @@ metadata:
 
 Started 2026-10-25: reproduce Gemma-4-E4B-IT's AIME 2026 no-tools result (model card 42.5%). This is the user's second job, running alongside the Qwen3.8 SFT distillation.
 
-- **Run dir:** /home/rebecca/gemma4-e4b-it-aime26-repro-20261025
+- **Run dir:** /home/rc1254/gemma4-e4b-it-aime26-repro-20261025
 - **Unit:** gemma4-e4b-it-aime26-repro.service
 - **Jobman experiment:** gemma4-e4b-it-aime26-repro-20261025
 - **Pool:** run AIME, second after VEROSFT, v5p-32/v5p-64 only.

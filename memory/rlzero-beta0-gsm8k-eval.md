@@ -9,8 +9,8 @@ metadata:
 ---
 
 Jobman experiment `gemma4-rlzero-beta0-gsm8k-eval-20261023`, unit `gemma4-rlzero-beta0-gsm8k-eval.service`, run dir
-`/home/rebecca/gemma4-rlzero-beta0-gsm8k-eval-20261023` (supervisor-status.json, results/). Code: worktree
-`/home/rebecca/repo/sft-rl-code-rlzero-beta0-gsm8k-eval` (branch `rlzero-beta0-gsm8k-eval`, from the pt98k eval branch 813c96d),
+`/home/rc1254/gemma4-rlzero-beta0-gsm8k-eval-20261023` (supervisor-status.json, results/). Code: worktree
+`/home/rc1254/repo/sft-rl-code-rlzero-beta0-gsm8k-eval` (branch `rlzero-beta0-gsm8k-eval`, from the pt98k eval branch 813c96d),
 `experiments/gemma4-26b-a4b/rlzero-beta0-gsm8k-eval/`. MaxText bumped to ed523ada (branch `sft-rl/gemma4-eval-subtree`:
 `load_parameters_subtree=base` for GRPO actor checkpoints). Submodules were cloned with `--reference` to the pt98k-eval
 worktree's modules: don't delete that worktree. Manifest v1 `ef7c38c6`; W&B yec01764/gsm8k-grpo-maxtext-tunix.
@@ -28,7 +28,7 @@ put that evaluation finishing as the top priotity". Compares with KL-on s233: RL
 - At start (01:50 UTC) all us-east5 capacity was preempted/CREATING; the first load is the real test of the subtree loader.
 - Reporting (user 2026-10-23 via the status session, "let sessions report to me directly"): PushNotification (proactive, <200 chars) on the first
   completed shard, final results (correct/total + manifest), a failure needing a decision, or a real blocker; no routine pushes.
-  supervisor-status.json carries progress {completed, total=2638} for `exp-status` (/home/rebecca/controller/status) since code fc1d9522.
+  supervisor-status.json carries progress {completed, total=2638} for `exp-status` (/home/rc1254/controller/status) since code fc1d9522.
 - 03:00 UTC first load worked (v6e-32, HBM 5.1/31.2 GB after init, subtree loader OK); slice preempted 03:03 before the first job finished.
 - 2026-10-23 ~04:15 the user (relayed by the digest session, then her own AskUserQuestion answers) asked for last time's FULL
   evaluation for KL-off s233. Her choices: "Fork, re-run KL-on too" (protocol v6 sampling of gemma4-behavior-sampling-east5-20261009

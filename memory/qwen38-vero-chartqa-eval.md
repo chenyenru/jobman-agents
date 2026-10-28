@@ -14,7 +14,7 @@ Started 2026-10-23. User: "can you try running Qwen3.8-27B vllm on v6e-8 for cha
 "i want you to prioritize this as top 1" → pool.json priority CHARTQA first (backup pool.before-chartqa-top-20261023.json).
 The completed EVAL's two us-east5 v6e-8 slots were moved to it with [[capacity-handoff-tool]].
 
-Run dir /home/rebecca/qwen38-27b-vero-chartqa-20261023 (code/, manifest v1 c8f7c2be, supervisor-status.json, results/).
+Run dir /home/rc1254/qwen38-27b-vero-chartqa-20261023 (code/, manifest v1 c8f7c2be, supervisor-status.json, results/).
 Experiment qwen38-27b-vero-chartqa-20261023; W&B yec01764/qwen38-vero-chartqa. Model Qwen/Qwen3.8-27B@1d4bf0f
 (Qwen3_5ForConditionalGeneration, hybrid GDN attention; dense multimodal "untested" in tpu-inference — first launch is the test).
 Each host runs its own engine (TP4 split env on multi-host slices, TP8 on v6e-8); the first placement runs only host 0 on

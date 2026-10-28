@@ -5,7 +5,7 @@ metadata:
   type: project
 ---
 2026-10-12: Jobman `qwen35-4b-base-gsm8k-grpo-20261012`, supervisor `qwen35-gsm8k-supervisor.service`, run dir
-/home/rebecca/qwen35-4b-gsm8k-grpo-20261012, code ~/repo/sft-rl-code-qwen35-gsm8k (branch qwen35-gsm8k-grpo, not pushed),
+/home/rc1254/qwen35-4b-gsm8k-grpo-20261012, code ~/repo/sft-rl-code-qwen35-gsm8k (branch qwen35-gsm8k-grpo, not pushed),
 experiments/qwen3.5-4b/gsm8k-grpo. Recipe mirrors gemma4 stopturn4096-fp32 (same 233 batches, beta 0.05 "kl", ratio-1
 objective because Gemma stored no old logps, logits/0.9, MaxText RL warmup-cosine, vendored cc79eb8 rewards).
 
@@ -19,7 +19,7 @@ reservation once this run completes.
 Related: [[qwen35-deepscaler-grpo-run]].
 
 SFT follow-on: `qwen35-4b-base-gsm8k-cot6144-sft-20261012` (experiments/qwen3.5-4b/gsm8k-cot6144-sft, supervisor
-`qwen35-gsm8k-sft-supervisor.service`, run dir /home/rebecca/qwen35-4b-gsm8k-cot6144-sft-20261012) mirrors the Gemma cot6144 SFT;
+`qwen35-gsm8k-sft-supervisor.service`, run dir /home/rc1254/qwen35-4b-gsm8k-cot6144-sft-20261012) mirrors the Gemma cot6144 SFT;
 user order: runs on the same v5p-64 only after the GRPO run's Jobman lifecycle is COMPLETED (supervisor gate), no board assignment until then.
 
 2026-10-12 later: user moved the SFT to a us-east5-b **v6e-64** (candidates us-east5-b-v6e64-one-20261012:0, us-east5-v6e-64-machine:0,
@@ -34,7 +34,7 @@ jax.distributed.initialize (fixed 933677a; regression test). Europe: user asked 
 to pause Gemma base-start (gemma4-26b-a4b-gsm8k-grpo-base-start-20260912-r1, unit gemma-rlvr-v6e16-step2-resume-20260920 disabled,
 lifecycle PAUSED) for its v6e-16 slot europe-west4-v6e16-extra-20260915:0. Run `qwen35-4b-base-gsm8k-cot6144-sft-euw4-20261012`,
 SFT_SITE=europe-west4 (recipe.json `sites`, worker/site_config.py: placement-only overrides), unit qwen35-gsm8k-sft-euw4-supervisor.service,
-run dir /home/rebecca/qwen35-4b-gsm8k-cot6144-sft-euw4-20261012, v6e-16 fsdp16 pdbs 1, base checkpoint converted in-region to
+run dir /home/rc1254/qwen35-4b-gsm8k-cot6144-sft-euw4-20261012, v6e-16 fsdp16 pdbs 1, base checkpoint converted in-region to
 gs://rebecca_europe_west4/afterpretraining/qwen3.5-4b/base-maxtext-1001bb4d (supervisor phase CONVERTING_BASE_CHECKPOINT).
 
 2026-10-14: steps measured ~17-18 min (not 3-4), so user approved bucket commits EVERY step (checkpoint_policy.py
@@ -45,7 +45,7 @@ only AFTER a redeploy has resumed (an early restart would time the stop on the n
 Jobman experiment note is overwritten by each launch, so durable record is the README.
 
 2026-10-15: user asked to resume DeepScaleR after this run completes. Transient user unit
-`qwen35-deepscaler-resume-after-gsm8k` runs /home/rebecca/qwen35-4b-deepscaler-grpo-20261009/resume-after-gsm8k.py
+`qwen35-deepscaler-resume-after-gsm8k` runs /home/rc1254/qwen35-4b-deepscaler-grpo-20261009/resume-after-gsm8k.py
 (log + .result.json beside it): on launch-state completed + durable 233 -> GSM8K W&B sync + lifecycle COMPLETED, central
 v5p-64 reservation back to DeepScaleR, board v5p-64 moved GSM8K -> front of DeepScaleR, DeepScaleR launch-state
 resource_id=v5p-64 + `paused` removed, lifecycle ACTIVE. Transient = lost on controller reboot (re-arm if so).

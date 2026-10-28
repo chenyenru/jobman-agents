@@ -8,9 +8,9 @@ metadata:
   modified: 2026-10-22T11:52:01.271Z
 ---
 
-Experiment `gemma4-26b-a4b-openr1-math-sft-20261022`, code in worktree `/home/rebecca/repo/sft-rl-code-openr1-math-sft` (branch `openr1-math-full-sft`, from gemma4-posttraining98k-sft 97f23c5):
+Experiment `gemma4-26b-a4b-openr1-math-sft-20261022`, code in worktree `/home/rc1254/repo/sft-rl-code-openr1-math-sft` (branch `openr1-math-full-sft`, from gemma4-posttraining98k-sft 97f23c5):
 `experiments/gemma4-26b-a4b/openr1-math-sft/` (run) and `experiments/openr1-math-sft-data/build_data.py` (model-agnostic data).
-Run dir `/home/rebecca/gemma4-openr1-math-sft-20261022`; data `/home/rebecca/openr1-math-sft-20261022/data/build-L16384/`.
+Run dir `/home/rc1254/gemma4-openr1-math-sft-20261022`; data `/home/rc1254/openr1-math-sft-20261022/data/build-L16384/`.
 Unit `gemma4-openr1-math-sft-supervisor.service` (written, not started until the user confirms the launch).
 
 User choices 2026-10-22: Gemma 4 26B-A4B base first (Qwen later on the same data/order); seq 16384; the PostTraining9.8k
@@ -52,7 +52,7 @@ deletes only under this run's checkpoint prefix, logged).
   outputs (train/order/grid-pool/heldout) remain locally + in the bucket. A rebuild = re-download at e4e141ec (raw-files.json) + ~1.5 h pass 1.
 - Reporting (user 2026-10-23, [[side-sessions-report-directly]]): PushNotification on first committed/restore-verified checkpoint,
   each pinned checkpoint (78/156/312/624/1248), completion, failure needing a decision, blocker; coordinator only for
-  capacity/pool questions. Run is in /home/rebecca/controller/status/sources.json (exp-status).
+  capacity/pool questions. Run is in /home/rc1254/controller/status/sources.json (exp-status).
 - 2026-10-23 ~04:05 UTC a second v6e-32 (five:4) was preempted during runtime setup; the setup-status SSH hung 900 s. Fixed
   19176f1 (180 s probe cap, 60-min setup deadline, per-claim pre-start count; code_sha 339d0903). Still waiting, EVAL first.
 - 2026-10-23 05:33 UTC FIRST CHECKPOINT committed: checkpoints/78 (update 39), save 44 s, just before a spot preemption

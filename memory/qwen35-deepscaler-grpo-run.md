@@ -11,7 +11,7 @@ metadata:
 Started 2026-10-09 at the user's request: RL-zero GRPO of `Qwen/Qwen3.5-4B-Base` on DeepScaleR following arXiv 2609.13443 ("Never Giving Up") Table 5 **GRPO baseline** (user: "follow their setup for grpo" — no NGU), synchronous (user choice). Jobman experiment `qwen35-4b-base-deepscaler-grpo-20261009`.
 
 - Code: worktree `~/repo/sft-rl-code-qwen35`, branch `qwen35-deepscaler-grpo` (not pushed), `experiments/qwen3.5-4b/deepscaler-grpo/`. MaxText submodule on branch `sft-rl/qwen35-dense` (dense Qwen3.5 decoder + conversion; not pushed).
-- Controller supervisor: user unit `qwen35-grpo-supervisor.service`; state/status in `/home/rebecca/qwen35-4b-deepscaler-grpo-20261009/` (`launch-state.json` — set `paused` to stop auto-retries; `supervisor-status.json`).
+- Controller supervisor: user unit `qwen35-grpo-supervisor.service`; state/status in `/home/rc1254/qwen35-4b-deepscaler-grpo-20261009/` (`launch-state.json` — set `paused` to stop auto-retries; `supervisor-status.json`).
 - Converted checkpoint: `gs://rebecca_east5/afterpretraining/qwen3.5-4b/base-maxtext-1001bb4d/0/items`.
 - Lessons: vLLM needs `use_mrope` (sections 11/11/10) in the engine's maxtext_config; trainer needs FSDP 8 × tensor 4 (248k vocab OOMs under data 8 × tensor 4); us-east5-b v6e-32s are spot and were all reclaimed within ~90 min on 2026-10-09.
 

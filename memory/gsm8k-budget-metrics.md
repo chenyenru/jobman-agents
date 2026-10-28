@@ -8,7 +8,7 @@ metadata:
   modified: 2026-10-12T01:41:03.670Z
 ---
 
-2026-10-12: per-arm budget for every GSM8K SFT/RL run is in /home/rebecca/gsm8k-budget-metrics-20261012/BUDGET.md
+2026-10-12: per-arm budget for every GSM8K SFT/RL run is in /home/rc1254/gsm8k-budget-metrics-20261012/BUDGET.md
 (backfill/*.json with measured/derived/estimated tags; instrumentation/ hooks for tunix GRPO + MaxText SFT).
 Headline: RL base ~685 productive v5p chip-h vs CoT-SFT ~19 v6e chip-h; FLOPs gap only ~5x (1.2x incl. R1 teacher).
 

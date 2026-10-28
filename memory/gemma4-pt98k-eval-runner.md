@@ -11,8 +11,8 @@ metadata:
 Jobman experiment `gemma4-26b-a4b-posttraining98k-sft-eval-20261020`. It was registered and the unit started on 2026-10-20.
 
 - Unit: `gemma4-pt98k-eval-supervisor.service`, running the eval venv's python.
-- Worktree and branch: `/home/rebecca/repo/sft-rl-code-gemma4-pt98k-eval`, branch `gemma4-posttraining98k-sft-eval`. The SFT supervisor runs from its own worktree and bundles that worktree's HEAD, so it stays untouched.
-- Run dir: `/home/rebecca/gemma4-posttraining98k-sft-20261020/eval`, holding status, results, the venv with the pinned graders, and register.py.
+- Worktree and branch: `/home/rc1254/repo/sft-rl-code-gemma4-pt98k-eval`, branch `gemma4-posttraining98k-sft-eval`. The SFT supervisor runs from its own worktree and bundles that worktree's HEAD, so it stays untouched.
+- Run dir: `/home/rc1254/gemma4-posttraining98k-sft-20261020/eval`, holding status, results, the venv with the pinned graders, and register.py.
 - Manifest v3 (`6944dc19…`) is in force. It is v2 (`10f14e96…`) with the SFT checkpoint list changed: tunix's keep-latest-3 retention deleted r1's 206/412/618, so updates 103 and 309 now come from `gemma4-26b-a4b-pt98k-sft-r1-regen309/checkpoints/{206,618}` and update 618 from `r1/checkpoints/1236`.
 - The manifest pins the evaluator files. The supervisor refuses to start if a pinned file changes, so any change to runner/protocol/score/host_setup needs a new manifest version.
 - A checkpoint counts as committed only when `_CHECKPOINT_METADATA` has a non-null commit_timestamp_nsecs. Orbax writes the file when a save starts.
@@ -34,7 +34,7 @@ Jobman experiment `gemma4-26b-a4b-posttraining98k-sft-eval-20261020`. It was reg
 - **Capacity, 2026-10-20.** At the user's request the us-east5-a v5p-64 (`east5-v5p64-extra-20260915:0`) was moved to the eval, on both the board and the central reservation (take_v5p64_20261020.py). The user said: "after [the 9.8k RLVR continuation, session local_46d0250d] is done preparing, stop the eval for the continuation run." To do that, set the eval's Jobman lifecycle to PAUSED; the supervisor then stops at once and closes its claim. Then move the board and central reservation to the RLVR experiment.
 - **RLVR hand-off, 2026-10-20 22:3x UTC.** The RLVR continuation is prepared, but its session's permission check blocked both the v5p-64 move and starting its supervisors, so the user has to decide. Keep the eval running until then; do not do that session's hand-off for it. Once the user gives the go:
   - set the eval to PAUSED;
-  - then that session runs `/home/rebecca/grpo-gsm8k-20260912/pt98k-rlvr-20261020/take_v5p64.py`, giving the v5p-64 to run A `gemma4-26b-a4b-pt98k-sft309-rlvr-beta0-20261020` (unit `gemma4-pt98k-sft309-rlvr.service`). Run B (sft103) waits for A.
+  - then that session runs `/home/rc1254/grpo-gsm8k-20260912/pt98k-rlvr-20261020/take_v5p64.py`, giving the v5p-64 to run A `gemma4-26b-a4b-pt98k-sft309-rlvr-beta0-20261020` (unit `gemma4-pt98k-sft309-rlvr.service`). Run B (sft103) waits for A.
 - **Layouts.** Manifest v5 (`5d684671…`) is in force. v4 cut batches after a v5p-64 OOM at batch 32 × 9,216; measured 48 GB in use at batch 16. v5 added a guarded v6e-32 layout with the KV cache sharded on batch (fork e1ffe26d). The us-east5-b v6e-32 slots three-20261020:0/1/2 are assigned to the eval, and the first READY one gets the layout probe.
 - **Base inspection, 2026-10-20 22:46 UTC.** Approved: held-out 0–15 scored 6/16 on both graders, 5 truncated, with no cache corruption.
   - **Protocol issue:** the base model often appends `\n<|turn>user\n<question>` before stopping. `<|turn>` (id 105) is not a stop in the fixed protocol [106, 1], so the repeated question is part of the scored text and the base is penalised. 8 of 16 outputs contain it.

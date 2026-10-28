@@ -12,7 +12,7 @@ description: Answer "what's the status" for rebecca's TPU experiments (runs, the
    - evidence over 1 h old on a placed run;
    - low disk.
 
-   Then read that run's supervisor or controller log, and its failure folder if it has one. The run directories are listed in `/home/rebecca/controller/status/sources.json`.
+   Then read that run's supervisor or controller log, and its failure folder if it has one. The run directories are listed in `/home/rc1254/controller/status/sources.json`.
 4. Board-only experiments appear without local evidence. For those, use the `jobman-run-status` board command from AGENTS.md.
 
 Rules that still apply:
@@ -21,6 +21,6 @@ Rules that still apply:
 - Count rebecca TPUs only.
 - Never read credential files.
 
-When a new run starts, add it to `sources.json` (kinds: `rlvr`, `supervisor`, `nrp`) so that both the status command and the hourly digest see it. To check the change, run `exp-status`. The tests are in `/home/rebecca/controller/status/test_status.py`.
+When a new run starts, add it to `sources.json` (kinds: `rlvr`, `supervisor`, `nrp`) so that both the status command and the hourly digest see it. To check the change, run `exp-status`. The tests are in `/home/rc1254/controller/status/test_status.py`.
 
-For the hourly digest, see `/home/rebecca/controller/status/README.md`. Its log is `digest-log.md` in the same folder.
+For the hourly digest, see `/home/rc1254/controller/status/README.md`. Its log is `digest-log.md` in the same folder.

@@ -74,7 +74,7 @@ Registered ACTIVE 2026-10-20; units written but not started.
   `retention.milestone_weights_only`; controller `strip_plan`/`strip_optimizer_state`/`apply_milestone_strips` delete a
   milestone's optimizer_state/ once it leaves the full-state keep set (latest 3, final, pinned, two newest verified, live
   restore point). Also runs with no attempt. Stripped steps are never restore points. A and B step 50 stripped (~84 GiB left each).
-  Latest-3 unchanged (user did not approve latest-2). Record: /home/rebecca/storage-cleanup-20261023/CANDIDATES.md.
+  Latest-3 unchanged (user did not approve latest-2). Record: /home/rc1254/storage-cleanup-20261023/CANDIDATES.md.
 - 2026-10-25 (user "RLVR keep latest 2"): policy LATEST2_EVERY50_VERIFIED_PINNED, keep_latest=2, and retention now also runs
   with no attempt (pending/held/blocked). A step 115 and C step 13 deleted by hand because all three units had been stopped
   at 23:05 UTC with Jobman lifecycle PAUSED (not by the cost session; do not restart them without the user).

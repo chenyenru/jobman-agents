@@ -8,7 +8,7 @@ metadata:
   modified: 2026-10-27T21:47:05.981Z
 ---
 
-Storage map (read first): `gs://rebecca_east5/controller-archive-20261027/README.md`, local copy `/home/rebecca/controller/STORAGE-MAP.md`.
+Storage map (read first): `gs://rebecca_east5/controller-archive-20261027/README.md`, local copy `/home/rc1254/controller/STORAGE-MAP.md`.
 
 - 72 old experiment folders archived 2026-10-27 as `gs://rebecca_east5/controller-archive-20261027/<folder>.tar.zst` (sha256-verified readback; `MANIFEST.jsonl`, `EXCLUDED-FILES.txt` alongside). Restore only inside us-east5.
 - Code to clone on vis-della instead of copying `~/repo`: sft-rl-code worktree branches + `wip/main-deepscaler-dapo-20261027`; maxtext/tunix `sft-rl/keep/<branch>`; jobman `wip/controller-snapshot-20261027` (the code the controller actually ran).

@@ -8,7 +8,7 @@ metadata:
   modified: 2026-10-20T10:45:12.853Z
 ---
 
-On 2026-10-20 the user said "remember to use maxtext tunix that we've been using" while I was adapting the old Gemma 4 OfflineEngine eval. Build new eval runners on the [[sft-rl-code-repo]] submodules (third_party/maxtext and third_party/tunix, the same commits the training recipe uses). Do not reuse the old `/home/rebecca/gemma4-cot6144-eval-runtime` (MaxText cc79eb8b plus copied cache-fix files).
+On 2026-10-20 the user said "remember to use maxtext tunix that we've been using" while I was adapting the old Gemma 4 OfflineEngine eval. Build new eval runners on the [[sft-rl-code-repo]] submodules (third_party/maxtext and third_party/tunix, the same commits the training recipe uses). Do not reuse the old `/home/rc1254/gemma4-cot6144-eval-runtime` (MaxText cc79eb8b plus copied cache-fix files).
 
 **Why:** the user wants one reviewable code base. Fixes belong in fork commits, not runtime copies or monkeypatches.
 

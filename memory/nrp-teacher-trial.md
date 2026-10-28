@@ -8,9 +8,9 @@ metadata:
   modified: 2026-10-23T07:13:55.835Z
 ---
 
-Trial dir /home/rebecca/nrp-llm-distill-20261022 (comparison.md = table + recommendation; STATUS.md = changes/findings). Same 200 prompts + unchanged grade.py (e0970dbc) as the 2026-10-07 gpt-oss/DeepSeek pilots. Kimi run was still finishing on 2026-10-23 (136/200).
+Trial dir /home/rc1254/nrp-llm-distill-20261022 (comparison.md = table + recommendation; STATUS.md = changes/findings). Same 200 prompts + unchanged grade.py (e0970dbc) as the 2026-10-07 gpt-oss/DeepSeek pilots. Kimi run was still finishing on 2026-10-23 (136/200).
 
-Endpoint https://ellm.nrp-nautilus.io/v1 (model list public; chat needs a token). Key reaches runs only via systemd EnvironmentFile /home/rebecca/.config/nrp-llm/nrp.env (NRP_API_KEY); never read it ([[never-read-credential-files]]).
+Endpoint https://ellm.nrp-nautilus.io/v1 (model list public; chat needs a token). Key reaches runs only via systemd EnvironmentFile /home/rc1254/.config/nrp-llm/nrp.env (NRP_API_KEY); never read it ([[never-read-credential-files]]).
 
 Hard limits found: the gateway closes every request at 1200 s (trace length ≤ 1200 × decode speed; run.py saves these as finish_reason gateway_timeout, no retry); fair use = per-user concurrency 2 (kimi, glm-5, deepseek-v4-flash) / 8 / 16 and all in-flight requests ≤ 35% of context; NRP-wide stream resets every 20–60 min. Throughput was 8–30 traces/h per model → 2–7 weeks per 10k traces.
 

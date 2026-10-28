@@ -98,25 +98,25 @@ first; controller JSON files are supplementary snapshots, not live worker probes
 Overall experiment status:
 
 ```bash
-/home/rebecca/.venvs/jobman-v4/bin/python \
-  /home/rebecca/.codex/skills/jobman-run-status/scripts/board_status.py
+/home/rc1254/.venvs/jobman-v4/bin/python \
+  /home/rc1254/.codex/skills/jobman-run-status/scripts/board_status.py
 ```
 
 Compact central recovery summary (includes the snapshot timestamp):
 
 ```bash
 jq '{at, workloads: (.workloads | map_values({phase, decision, optimizer_step, reason, error}))}' \
-  /home/rebecca/controller/central-recovery-20260920/status.json
+  /home/rc1254/controller/central-recovery-20260920/status.json
 ```
 
 Evaluation progress, pauses, capacity blockers, and errors:
 
 ```bash
 jq '{updated_at, results}' \
-  /home/rebecca/gemma4-eval-minishards-20260919/summary.json
+  /home/rc1254/gemma4-eval-minishards-20260919/summary.json
 
 jq '{paused_steps, v6e32_training_priority, capacity_errors}' \
-  /home/rebecca/gemma4-eval-minishards-20260919/state.json
+  /home/rc1254/gemma4-eval-minishards-20260919/state.json
 ```
 
 Local supervisor health:

@@ -47,7 +47,7 @@ ListObjects in rebecca_east5 ≈ $0.66), egress $0.73. Cheap sizing method: Clou
 (free) + capped JSON-API objects.list with timeCreated aggregation (checkpoints are only ~200-700 objects each; whole
 analysis = 229 list calls ≈ $0.001). Growth leak: Qwen3.5 GRPO supervisors keep 2 per *attempt* folder, so every
 preemption orphans ~98 GiB (pruning fix proposed as its own session). Tier 1 deleted (925.8 GiB, record
-/home/rebecca/storage-cleanup-20261016/); Tier 2 deleted on 2026-10-17 (1,046.6 GiB: Geo3K baseline 160 / DS 80 / v2 240 finals, Gemma
+/home/rc1254/storage-cleanup-20261016/); Tier 2 deleted on 2026-10-17 (1,046.6 GiB: Geo3K baseline 160 / DS 80 / v2 240 finals, Gemma
 09-19 production run actor/55-57 (paused bf16 base-start run, so it now has no resume point), sft80-v6e32 actor/110, the
 September qwen3vl-geo3k / verl-parity / ngu-sync-grpo files). The Qwen restore points are left to the pruning supervisor
 (checkpoint-retention/ in each run dir).
@@ -60,11 +60,11 @@ inter-region transfer at $0.02/GiB against the day's running total; a ~$8.3 base
 **2026-10-23 cut toward $7 (10-21 bill $9.32):** deleted Tier 1 September leftovers (507.8 GiB), optimizer_state of the
 finished rlzero r1 233 / sft80 153 / sft160 73 / stopturn 233 (691.9 GiB; weights kept), RLVR A/B step-50 optimizer
 (~346 GiB) ≈ $1.02/day → ~$8.3. Pending user decision: whole-checkpoint deletes (r1 230, r2 35, v5pstep2, DeepScaleR old
-steps), RLVR latest-2, Nearline for cold checkpoints; list in /home/rebecca/storage-cleanup-20261023/CANDIDATES.md. A
+steps), RLVR latest-2, Nearline for cold checkpoints; list in /home/rc1254/storage-cleanup-20261023/CANDIDATES.md. A
 Gemma 26B checkpoint = 84 GiB weights + 173 GiB optimizer: strip optimizer from finished runs first.
 
 **2026-10-25:** 10-23 bill $8.93, but east5 regrew to ~7.96 TB (RLVR C + OpenR1 SFT) → ~$10/day trajectory. Cut 1,705 GiB
-(old whole ckpts 850, SFT 1872/2106/3822 346, RLVR latest-2 510; record /home/rebecca/storage-cleanup-20261025/README.md)
+(old whole ckpts 850, SFT 1872/2106/3822 346, RLVR latest-2 510; record /home/rc1254/storage-cleanup-20261025/README.md)
 → expected ~$9/day. Four 26B runs checkpointing into east5 at ~254 GiB/ckpt outgrow any one-off cleanup; watch
 `storage/total_bytes` daily. The storage-cleanup-20261016/20261023 record folders were deleted by someone else on 10-25.
 **2026-10-26:** 10-24 bill $10.05 (over the line, pre-cut; Class A $0.45 from ~70k checkpoint writes). Stripped the finished pt98k SFT's 6

@@ -9,7 +9,7 @@ metadata:
 ---
 
 Experiment `gemma4-26b-a4b-posttraining98k-sft-20261020`, unit `gemma4-pt98k-sft-supervisor.service`, run dir
-`/home/rebecca/gemma4-posttraining98k-sft-20261020`, code in worktree `repo/sft-rl-code-gemma4-pt98k` (branch
+`/home/rc1254/gemma4-posttraining98k-sft-20261020`, code in worktree `repo/sft-rl-code-gemma4-pt98k` (branch
 `gemma4-posttraining98k-sft`, experiments/gemma4-26b-a4b/posttraining98k-sft). User choices 2026-10-20: 26B-A4B base (PT),
 batch 32 / lr 1e-5 / 2 epochs = 618 updates, eval 445 held-out greedy 8192 + AIME 2024+2025 16384 (eval/manifest-v1.json).
 
