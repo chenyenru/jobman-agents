@@ -260,7 +260,7 @@ It's listed so you know what will arrive.
 
    Known so far (old controller's full scan, 2026-10-28). Controller-side GCS
    calls that must change:
-   - **Jobman queue start/prepare:** done on branch `vis-della` (commit
+   - **Jobman queue start/prepare:** done on Jobman branch `vis-della` (commit
      2ac5009). The bucket-region check moved onto the TPU prepare script as
      `bucket_region_check_script`.
    - **`jobman-all-ongoing-recovery` will crash on startup.**
@@ -270,28 +270,40 @@ It's listed so you know what will arrive.
      enforces the same rule at launch. (`recover_v6e32.py:42` makes the same
      call but never runs for this unit. About 15 one-off scripts in that folder
      also call it; none is run by a unit.) Nothing else in this unit reads GCS.
-   - **`qwen35-gsm8k-sft-euw4-supervisor`** (sft-rl-code `b7322f1`, run from the
-     recreated `~/repo/sft-rl-code-qwen35-gsm8k`) makes 6 GCS calls from the
-     controller, and `cmd_collect` pulls training outputs down to it:
-     - `experiments/qwen3.5-4b/gsm8k-cot6144-sft/supervisor.py:43`
-       `final_checkpoint_exists()`: `objects describe` of the final
-       `_CHECKPOINT_METADATA` (the completion signal).
-     - its `launch.py`: `:183` `object_exists` and `:187` `bucket_region` (via
-       `ensure_base_checkpoint`), `:243` `checkpoint_checksum` (`storage cat`),
-       and `cmd_collect` `:419` `buckets describe`, `:422` `storage cp -r`,
-       `:423` `storage ls`. At `:403–410` `cmd_collect` also tars each
-       worker's outputs down to the controller.
-     - Fix: move `cmd_collect` and the checks at `:183`, `:187` and `:243`
-       into one script on worker 0, which returns a small JSON receipt over
-       SSH. The completion signal becomes an SSH `test -e` or the same script.
+   - **`qwen35-gsm8k-sft-euw4-supervisor`:** GCS calls and output download
+     fixed on sft-rl-code branch `qwen35-gsm8k-sft-vis-della` (commit 717273e,
+     built on `b7322f1`), checked out at `~/repo/sft-rl-code-qwen35-gsm8k`.
+     - Every GCS call now runs on a TPU (`tpu_shell`). In `cmd_collect`, each
+       host checks the bucket region and uploads its own files to
+       `run-outputs/<run_id>/worker-NN/`, and worker 0 counts the
+       token-distribution files. One short line per host comes back.
+     - Also fixed: the completion checksum appended `_CHECKPOINT_METADATA` to a
+       URI that already ended in it, so it read an object that doesn't exist.
+       The live supervisor will hit this at completion if it runs `4fc8b22`'s
+       code.
+     - **`b7322f1` is not what the live supervisor runs.** At `b7322f1`,
+       `rl.per_worker` raises `KeyError` on the europe site's v6e-16, because
+       `HOSTS_BY_ACCELERATOR` has no `v6e-16`, yet the live run works. Compare
+       the live `supervisor-status.json` `controller.code_sha` with
+       `e1a7fc2814a2c6b6` (what `b7322f1` reports). If they differ, the
+       running copy had uncommitted fixes that must be recreated before this
+       unit moves.
+     - Egress left in this supervisor (SSH, not GCS): `cmd_sync_wandb` tars
+       every host's offline W&B folder down to the controller every 10
+       minutes, and `collect_failure` pulls ~350 KB of log tails per host per
+       failure. Both break the 64 KB rule in section 5. Fixing the W&B sync
+       means syncing from the TPU, which needs W&B credentials there: that's
+       the user's call.
+     - `cmd_stage` copies `RECIPE['train_jsonl']` from the controller to the
+       TPUs (ingress, free), so that file has to exist on vis-della.
    - **`qwen38-27b-vero-sft-traces`:** `supervisor.py:763` (`collect`) and
      `:1145` (`retry_uploads`) still download for jobs dispatched before the
      2026-10-28 restart (code `8bbc3046`). Delete that legacy branch so a
      summary with no upload location is an error, not a download.
-   - **Jobman `jobman board recommend`:** `board.py:373` `BucketProbe.observe()`
-     runs `buckets describe` on the controller (allowlisted at `board.py:48`).
-     No live unit uses it, but running it by hand on vis-della would make a GCS
-     call. Still to fix in Jobman's `vis-della` branch.
+   - **Jobman `jobman board recommend`:** fixed on Jobman's `vis-della` branch
+     (commit 59f48b8). The live bucket probe is gone; the recommender no longer
+     checks bucket locality, and TPU prepare stays the hard gate. The board
+     command allowlist no longer permits any `gcloud storage` command.
    - **`controller/four-experiments-20260905/rlvr_validation_controller.py:265`**
      `exact_bucket_location()`: a controller-side `buckets describe`, reached
      only from that script's own `run()`. No live unit runs it; move it onto a
