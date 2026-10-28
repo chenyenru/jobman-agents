@@ -258,15 +258,53 @@ It's listed so you know what will arrive.
    fine. So are copies vis-della → TPU and TPU ↔ bucket. Record each change in
    the experiment record.
 
-   Known so far:
-   - **Jobman itself:** done on branch `vis-della` (commit 2ac5009). The
-     bucket-region check moved from the controller onto the TPU prepare
-     script.
-   - **`qwen35-gsm8k-sft-euw4-supervisor`:** makes one GCS `objects` metadata
-     call (per the old controller's 2026-10-28 review). Move it onto the TPU.
-   - **`jobman-all-ongoing-recovery`:** calls `gcloud storage buckets describe`
-     at startup and launch. Check whether that goes through Jobman (already
-     fixed) or its own code in `queue-recovery-20260914/`.
+   Known so far (old controller's full scan, 2026-10-28). Controller-side GCS
+   calls that must change:
+   - **Jobman queue start/prepare:** done on branch `vis-della` (commit
+     2ac5009). The bucket-region check moved onto the TPU prepare script as
+     `bucket_region_check_script`.
+   - **`jobman-all-ongoing-recovery` will crash on startup.**
+     `queue-recovery-20260914/recover_all_ongoing.py:120–125` calls
+     `CloudRuntime(cfg).validate_bucket_region()`, which 2ac5009 removed, so it
+     raises `AttributeError`. Delete that startup check: the TPU-side check
+     enforces the same rule at launch. (`recover_v6e32.py:42` makes the same
+     call but never runs for this unit. About 15 one-off scripts in that folder
+     also call it; none is run by a unit.) Nothing else in this unit reads GCS.
+   - **`qwen35-gsm8k-sft-euw4-supervisor`** (sft-rl-code `b7322f1`, run from the
+     recreated `~/repo/sft-rl-code-qwen35-gsm8k`) makes 6 GCS calls from the
+     controller, and `cmd_collect` pulls training outputs down to it:
+     - `experiments/qwen3.5-4b/gsm8k-cot6144-sft/supervisor.py:43`
+       `final_checkpoint_exists()`: `objects describe` of the final
+       `_CHECKPOINT_METADATA` (the completion signal).
+     - its `launch.py`: `:183` `object_exists` and `:187` `bucket_region` (via
+       `ensure_base_checkpoint`), `:243` `checkpoint_checksum` (`storage cat`),
+       and `cmd_collect` `:419` `buckets describe`, `:422` `storage cp -r`,
+       `:423` `storage ls`. At `:403–410` `cmd_collect` also tars each
+       worker's outputs down to the controller.
+     - Fix: move `cmd_collect` and the checks at `:183`, `:187` and `:243`
+       into one script on worker 0, which returns a small JSON receipt over
+       SSH. The completion signal becomes an SSH `test -e` or the same script.
+   - **`qwen38-27b-vero-sft-traces`:** `supervisor.py:763` (`collect`) and
+     `:1145` (`retry_uploads`) still download for jobs dispatched before the
+     2026-10-28 restart (code `8bbc3046`). Delete that legacy branch so a
+     summary with no upload location is an error, not a download.
+   - **Jobman `jobman board recommend`:** `board.py:373` `BucketProbe.observe()`
+     runs `buckets describe` on the controller (allowlisted at `board.py:48`).
+     No live unit uses it, but running it by hand on vis-della would make a GCS
+     call. Still to fix in Jobman's `vis-della` branch.
+   - **`controller/four-experiments-20260905/rlvr_validation_controller.py:265`**
+     `exact_bucket_location()`: a controller-side `buckets describe`, reached
+     only from that script's own `run()`. No live unit runs it; move it onto a
+     TPU before anyone does.
+
+   No GCS calls (scanned): `controller/status/` (incl. `exp-status`),
+   `controller/capacity-handoff/`, `gemma-grpo-fp32-budget-rerun`, and the
+   timers `jobman-four-experiments-observe`, `eval-availability-verify`,
+   `gemma-cot6144-availability`, `cloud-log-cleanup`, `safe-cache-cleanup`,
+   `jobman-board-reconcile`. GCS use that runs on TPUs, which is fine: the qwen35
+   `worker/token_stats.py`, `rlvr_recovery.py:296–310`, the fp32 rerun's
+   `controller.py:287`, the Vero `runner.py` and its compile-cache commands, and
+   Jobman's prepare script.
 4. **Merge `vis-della` into `main`** in jobman-agents and push.
 5. **Enable units one at a time,** only those in the Phase 2 list, starting with
    `jobman-board` and `jobman-all-ongoing-recovery`. Skip `cloud-log-cleanup`
