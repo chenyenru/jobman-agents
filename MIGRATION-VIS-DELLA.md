@@ -17,10 +17,17 @@ live supervisors.
 ## 0. Ground rules
 
 - **Egress is the main constraint.** Every byte that leaves Google Cloud for
-  vis-della is billed (~$0.12/GB). That covers GCS reads, SSH output from TPU
-  VMs and `gcloud` downloads. Bytes going *into* GCP from vis-della (SSH
-  commands, code pushed to TPUs) are free. Section 5 is the budget; stay
-  inside it.
+  vis-della is billed (~$0.12/GB). That covers SSH output from TPU VMs, TPU
+  API responses and any `gcloud` download. Bytes going *into* GCP from
+  vis-della (SSH commands, code pushed to TPUs) are free. Section 5 is the
+  budget; stay inside it.
+- **vis-della makes no Cloud Storage calls at all, metadata included** (user,
+  2026-10-28). No `gcloud storage` (cat/cp/ls/rsync/describe), `gsutil`,
+  `google-cloud-storage` client calls or `gcsfuse` on the controller. Bucket
+  work runs on a TPU VM in the bucket's region, inside an SSH script the
+  controller already runs, and only an exit code or a short line comes back.
+  TPU API calls (`gcloud compute tpus ...`) are allowed within section 5.
+  See `memory/vis-della-no-bucket-reads.md`.
 - **Never download outputs, logs, generations, checkpoints, weights or
   datasets to vis-della.** They stay in their regional buckets. TPU workers
   read and write buckets directly, in-region. No `gcloud storage cp` / `rsync`
@@ -115,7 +122,7 @@ tarball installer. The old controller ran 590.0.1.
 **Code repos:**
 ```bash
 mkdir -p ~/repo && cd ~/repo
-git clone -b wip/controller-snapshot-20261027 git@github.com:chenyenru/jobman.git      # exact Jobman code the old controller ran
+git clone -b vis-della git@github.com:chenyenru/jobman.git      # the old controller's snapshot + bucket-region check moved onto the TPU
 git clone --recurse-submodules git@github.com:chenyenru/sft-rl-code.git
 for b in openr1-math-full-sft:sft-rl-code-openr1-math-sft gemma4-posttraining98k-sft:sft-rl-code-gemma4-pt98k \
          gemma4-posttraining98k-sft-eval:sft-rl-code-gemma4-pt98k-eval rlzero-behavior-sampling:sft-rl-code-rlzero-behavior-sampling \
@@ -149,11 +156,19 @@ gcloud auth application-default login
 gcloud config set project vision-mix
 ```
 
-Checks you may run afterwards (metadata only, a few KB):
+Check you may run afterwards (TPU API metadata, a few KB). Don't add a
+`gcloud storage` check: vis-della makes no GCS calls.
 ```bash
-gcloud compute tpus tpu-vm list --zone europe-west4-a --format='value(name,state)' | grep rebecca
-gcloud storage objects describe gs://rebecca_east5/controller-archive-20261027/README.md --format='value(size)'
+gcloud compute tpus tpu-vm list --zone=- --format='value(name.basename(),name.segment(3),state)' | grep rebecca
 ```
+
+**TPU bucket permission:** Jobman's bucket-region check runs on the TPU, so the
+TPU's service account needs `storage.buckets.get`. Verified 2026-10-28: Jobman
+TPUs run as `289186856710-compute@developer.gserviceaccount.com` (project role
+`roles/editor`, scope `devstorage.read_write`). Jobman's
+`bucket_region_check_script` printed `REGION_OK` on worker 0 of a us-east5-b
+v6e-32 (`gs://rebecca_east5`) and of a europe-west4-a v6e-8
+(`gs://rebecca_europe_west4`).
 
 **TPU SSH:** TPU VMs have external IPs, and the `default-allow-ssh` firewall
 rule allows port 22, so `gcloud compute tpus tpu-vm ssh` works from vis-della.
@@ -225,14 +240,29 @@ It's listed so you know what will arrive.
    `jobman-controller` on a `vis-della` branch.
 3. **Egress audit before enabling anything.** Search the code that will run:
    ```bash
-   grep -rnE '\b(rsync|scp)\b|tpu-vm scp|gcloud storage (cp|cat|rsync)|gsutil|gcsfuse|tail -n ?[0-9]{3,}|cat .*\.(log|jsonl)' \
+   grep -rnE '\b(rsync|scp)\b|tpu-vm scp|gcloud storage|gsutil|gcsfuse|storage\.Client|google\.cloud(\.| import )storage|gcsfs|tf\.io\.gfile|tail -n ?[0-9]{3,}|cat .*\.(log|jsonl)' \
      ~/jobman-controller ~/repo/jobman/jobman --include='*.py' --include='*.sh' | grep -v test_
    ```
-   Any hit that moves data **from GCP to vis-della** must change before its unit
-   is enabled. Have the TPU write a small status JSON and read only that, with
-   a hard size cap (section 5). Keep the work on the TPU or in the bucket.
-   Copies vis-della → TPU and TPU ↔ bucket are fine. Record each change in the
-   experiment record.
+   Two kinds of hit must change before their unit is enabled:
+   - **Any GCS call that runs on the controller**, metadata included. Move it
+     into an SSH script on a TPU in the bucket's region and read back only the
+     exit code or a short line.
+   - **Anything that moves data from GCP to vis-della.** Have the TPU write a
+     small status JSON and read only that, with a hard size cap (section 5).
+
+   A hit inside a script that runs *on* a TPU (staged and run over SSH) is
+   fine. So are copies vis-della → TPU and TPU ↔ bucket. Record each change in
+   the experiment record.
+
+   Known so far:
+   - **Jobman itself:** done on branch `vis-della` (commit 2ac5009). The
+     bucket-region check moved from the controller onto the TPU prepare
+     script.
+   - **`qwen35-gsm8k-sft-euw4-supervisor`:** makes one GCS `objects` metadata
+     call (per the old controller's 2026-10-28 review). Move it onto the TPU.
+   - **`jobman-all-ongoing-recovery`:** calls `gcloud storage buckets describe`
+     at startup and launch. Check whether that goes through Jobman (already
+     fixed) or its own code in `queue-recovery-20260914/`.
 4. **Merge `vis-della` into `main`** in jobman-agents and push.
 5. **Enable units one at a time,** only those in the Phase 2 list, starting with
    `jobman-board` and `jobman-all-ongoing-recovery`. Skip `cloud-log-cleanup`
@@ -263,23 +293,22 @@ It's listed so you know what will arrive.
 |---|---|---|
 | One-time code push from the old VM to GitHub | ≤ 150 MB (~$0.02) | Phase 2 steps 3–4. Clones on vis-della come from GitHub: no GCP egress. |
 | One-time bulk downloads to vis-della | **0** | Outputs go to the bucket instead. |
-| Ongoing controller reads (SSH output + GCS reads) | **target ≤ 300 MB/day (~$0.04), hard cap 1 GB/day (~$0.12)** | |
+| Ongoing controller reads (SSH output + TPU API responses) | **target ≤ 300 MB/day (~$0.04), hard cap 1 GB/day (~$0.12)** | No GCS calls from vis-della at all, so GCS adds nothing here. |
 
 **Rules that keep it there:**
-- Each status read is capped at 64 KB:
-  - over SSH: `ssh ... 'head -c 65536 status.json'`
-  - from GCS: check `gcloud storage objects describe` size first, then read
-    only if ≤ 64 KB
+- Each status read is over SSH and capped at 64 KB:
+  `ssh ... 'head -c 65536 status.json'`. Status that lives in a bucket is read
+  by the TPU, which passes back only the capped result.
 - Log peeks are `tail -n 50` or fewer, piped through `head -c 65536`, and
   only when diagnosing.
 - No polling faster than every 5 minutes per worker.
 - Example: 10 workers × 64 KB × every 5 min ≈ 185 MB/day.
 
-**Meter:** route every GCP→vis-della read through one helper that appends
-`timestamp, source, bytes` to `~/controller/state/egress-<YYYYMMDD>.tsv`.
+**Meter:** route every GCP→vis-della read (SSH output, TPU API calls) through
+one helper that appends `timestamp, source, bytes` to
+`~/controller/state/egress-<YYYYMMDD>.tsv`.
 - **At 1 GB in a UTC day:** the helper refuses new reads, recovery falls back
-  to `gcloud` metadata calls (TPU list/describe, object describe), and you
-  notify the user.
+  to TPU API metadata calls (TPU list/describe), and you notify the user.
 - **Over 300 MB/day for two days running:** tell the user which source is
   using it.
 
@@ -304,7 +333,9 @@ The user's overall GCP spend limit is under $10/day, target under $5.
   that don't exist or aren't active even on the old controller. Use
   `exp-status` and `jobman board`, and update AGENTS.md once the vis-della unit
   set is final.
-- Whether vis-della allows long-running services (1.1) is unconfirmed.
+- vis-della (della-vis2) has `Linger=yes`: the user enabled it on 2026-10-28.
+  Whether Princeton allows a long-running controller there is unconfirmed;
+  ask Taiming Lu or cses@princeton.edu.
 - The egress meter helper doesn't exist yet. Build it in Phase 3 step 3,
   before enabling units.
 - Phase 2 hasn't happened. `jobman-controller` and `jobman-state` don't exist
