@@ -10,3 +10,5 @@ Run dir /home/rebecca/qwen38-27b-vero-sft-traces-20261024 (unit qwen38-27b-vero-
 
 **Why:** spatial yields are low (jigsaw 2D 14%, aitw/mind2web ~25% before top-ups), so spatial lands near 60k with little margin and jigsaw/aitw/mind2web stay under their proportional share.
 **How to apply:** report solved-prompt counts per domain/source, not raw traces; don't publish to HF. Related: [[gemma4-e4b-aime26-repro]].
+
+2026-10-28 user: "for this controller don't download these then because this is no longer in us-east5" -> supervisor code 8bbc3046: us-east5 slices now upload their job files themselves (gs://rebecca_east5/sft/<exp>/5b595ae33ea3/jobs, same object names as before) and the controller collects only the summary, like Europe. Jobs dispatched before the restart still collect the old way; new job files no longer appear under results/jobs/, so rescore.py/build_viewer.py must read them from the bucket (run those inside GCP). Backup: code/supervisor.py.before-east5-regional-20261028.
