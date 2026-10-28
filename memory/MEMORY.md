@@ -40,3 +40,4 @@
 - [Qwen3.8 Vero SFT distillation](qwen38-vero-sft-distillation.md) — target 60k distinct solved prompts/domain after filter; v6 distills all 200k rows (10-26)
 - [26B-A4B AIME Europe exception](gemma4-26b-a4b-aime-europe-exception.md) — that eval may use euw4 v6e-8 (files stay in Europe bucket); may delete cached Qwen on hosts if disk short (10-27)
 - [Controller archive storage map](controller-archive-storage-map.md) — 2026-10-27: old folders tarred to gs://rebecca_east5/controller-archive-20261027/ (README.md = map); code on GitHub wip/keep branches for vis-della; agent files in private repo chenyenru/jobman-agents
+- [vis-della: no bucket reads](vis-della-no-bucket-reads.md) — the vis-della controller never reads GCS directly (egress); do bucket reads on an in-region TPU VM and bring back only the result (2026-10-28)
