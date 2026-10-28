@@ -207,6 +207,10 @@ It's listed so you know what will arrive.
      __pycache__/`.
    - `systemd/`: the unit files from `~/.config/systemd/user/`.
    - `bin/`: `exp-status`, `safe-local-log-cleanup.py`.
+   - `jobman-test-fixtures/board_capacity/`: the 3 `*.sh` files from
+     `~/repo/jobman/tests/fixtures/board_capacity/` (`managed-hold.sh`,
+     `regional-hold.sh`, `retry-hold.sh`). Jobman's `.gitignore` (`*.sh`) keeps
+     them out of git, and 24 Jobman tests fail without them (vis-della, 2026-10-28).
    - Secret-looking filenames are left out, and the push is scanned for tokens first.
 4. **Live Jobman state to a separate private repo `chenyenru/jobman-state`.**
    After `PRAGMA wal_checkpoint(TRUNCATE)` on `jobman.db` (~11 MB), push it with
