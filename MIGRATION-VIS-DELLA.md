@@ -271,23 +271,29 @@ It's listed so you know what will arrive.
      call but never runs for this unit. About 15 one-off scripts in that folder
      also call it; none is run by a unit.) Nothing else in this unit reads GCS.
    - **`qwen35-gsm8k-sft-euw4-supervisor`:** GCS calls and output download
-     fixed on sft-rl-code branch `qwen35-gsm8k-sft-vis-della` (commit 717273e,
-     built on `b7322f1`), checked out at `~/repo/sft-rl-code-qwen35-gsm8k`.
+     fixed on sft-rl-code branch `qwen35-gsm8k-sft-vis-della` (commits 717273e
+     and 415aecb, built on `b7322f1`), checked out at
+     `~/repo/sft-rl-code-qwen35-gsm8k`.
      - Every GCS call now runs on a TPU (`tpu_shell`). In `cmd_collect`, each
        host checks the bucket region and uploads its own files to
        `run-outputs/<run_id>/worker-NN/`, and worker 0 counts the
        token-distribution files. One short line per host comes back.
-     - Also fixed: the completion checksum appended `_CHECKPOINT_METADATA` to a
-       URI that already ended in it, so it read an object that doesn't exist.
-       The live supervisor will hit this at completion if it runs `4fc8b22`'s
-       code.
-     - **`b7322f1` is not what the live supervisor runs.** At `b7322f1`,
-       `rl.per_worker` raises `KeyError` on the europe site's v6e-16, because
-       `HOSTS_BY_ACCELERATOR` has no `v6e-16`, yet the live run works. Compare
-       the live `supervisor-status.json` `controller.code_sha` with
-       `e1a7fc2814a2c6b6` (what `b7322f1` reports). If they differ, the
-       running copy had uncommitted fixes that must be recreated before this
-       unit moves.
+     - The live supervisor (old controller, PID 2878994) runs `b7322f1`
+       exactly: `code_sha` `e1a7fc2814a2c6b6`, and the deleted worktree's
+       index matches `b7322f1` (old controller check, 2026-10-29). It has two
+       bugs, both fixed on the vis-della branch:
+       - `rl.HOSTS_BY_ACCELERATOR` has no `v6e-16`, so once its v6e-16 is READY
+         and idle, `cmd_select` raises `KeyError: 'v6e-16'` every tick and never
+         launches. (The 10-17 run got to step 7 because its process started
+         before `47167e7` switched `per_worker` to that table.)
+       - The completion checksum appends `_CHECKPOINT_METADATA` to a URI that
+         already ends in it. It raises after `cmd_collect`, so
+         `completion_ready` is never saved and every tick re-collects.
+     - For the live run on the old controller, branch
+       `qwen35-gsm8k-sft-euw4-hotfix` (commit b172aab, `code_sha`
+       `0c15f4ce0064d2dd`) is `b7322f1` plus only those two fixes, with tests.
+       Deploying it means restarting the unit on the old VM: the old
+       controller's job, with the user's go-ahead.
      - Egress left in this supervisor (SSH, not GCS): `cmd_sync_wandb` tars
        every host's offline W&B folder down to the controller every 10
        minutes, and `collect_failure` pulls ~350 KB of log tails per host per
