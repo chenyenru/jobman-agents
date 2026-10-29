@@ -212,6 +212,14 @@ It's listed so you know what will arrive.
      `regional-hold.sh`, `retry-hold.sh`). Jobman's `.gitignore` (`*.sh`) keeps
      them out of git, and 24 Jobman tests fail without them (vis-della, 2026-10-28).
    - Secret-looking filenames are left out, and the push is scanned for tokens first.
+   - **Exception, `qwen38-27b-vero-sft-traces-20261024` (added 2026-10-29):** its
+     supervisor sha256-checks `code/selection.jsonl` (10 MB), `code/extend.json`
+     (8.4 MB), `code/resample.json` (2.0 MB) and `code/topup.json` (347 KB) against
+     `code/manifest.json` at startup, so the size rule above would stop it from
+     starting. Push those four byte-for-byte, along with `code/vero_reward/` and `code/prompts/`.
+     Its resume point `supervisor-state.json` (~3.7 MB, contains claim tokens)
+     goes in `jobman-state` (step 4), not this repo. Details: memory
+     `qwen38-vero-sft-distillation`.
 4. **Live Jobman state to a separate private repo `chenyenru/jobman-state`.**
    After `PRAGMA wal_checkpoint(TRUNCATE)` on `jobman.db` (~11 MB), push it with
    `control-board.yaml` and the small JSON assignment and observation files
