@@ -4,7 +4,7 @@
 TPU logins and their home stay `rebecca`, whichever account runs the controller. A blanket replace would point
 TPU-side paths at a home that doesn't exist there, change files whose sha256 is checked or staged, and force a restage.
 
-- Skipped: files staged to TPUs or hash-checked (TPU_SIDE_FILES, STAGED_BY_JOBMAN), and records (*.log, *.jsonl, RECORD_SUFFIXES).
+- Skipped: files staged to TPUs or hash-checked (TPU_SIDE_FILES, GRPO_STAGED, VERO_STAGED, STAGED_BY_JOBMAN), and records (*.log, *.jsonl, RECORD_SUFFIXES).
 - Jobman queue configs: only controller fields change (remote.ssh_key, remote.files[].source, bootstrap[].script).
   remote.files[].destination, storage.mount and environment run on the TPU and keep their values. config_hash is untouched.
 - Everything else: every occurrence changes except the TPU-only directories in TPU_ONLY_DIRS (state files mix both).
@@ -28,6 +28,16 @@ TPU_SIDE_FILES = {
     'budget-rerun-fp32-v5p64-20261012': {'plan.json', 'prepare_and_run.sh', 'exec_plan.py', 'gemma_production_entry_20260919.py',
                                          'recipe-files.json'},
 }
+# Every file a grpo-gsm8k run's bundle() stages to its TPU, in any direct child of GRPO_DIR. Run plans pin entry_sha256, and preflights
+# byte-compare recipe-files.json with the run they were cloned from (2026-11-02 rehearsal: rewriting these broke 5 entry hashes).
+GRPO_DIR = 'grpo-gsm8k-20260912'
+GRPO_STAGED = {'plan.json', 'recipe-files.json', 'prepare_and_run.sh', 'exec_plan.py', 'materialize.py', 'tracked_entry.py', 'layouts.py',
+               'regional_restore.py', 'budget_metrics.py', 'memory_diagnostic.py', 'memory_kind_transfer.py', 'gemma_production_entry_20260919.py',
+               'gemma_bounded_init.py', 'gemma_direct_sync_guard.py', 'gemma_grpo_budget.py', 'gemma_intermediate_cache.py',
+               'gemma_production_kernel_contract.py', 'gemma_production_safe_transfer.py', 'gemma_rollout_audit.py', 'gemma_rollout_ownership.py',
+               'gemma_serial_residency.py', 'gemma_shard_input_fix.py', 'gemma_split_train_step.py'}
+# Vero-style supervisors (a code/ folder with host_setup.sh) run these on the TPU host; host_setup.sh is part of the bundle key.
+VERO_STAGED = {'host_setup.sh', 'manifest.json', 'make_manifest.py'}
 STAGED_BY_JOBMAN = re.compile(r'/snapshots/[^/]+/bootstrap/|/jobs/[^/]+/input/')  # run on the TPU; queue digests cover the bootstrap scripts
 RECORD_SUFFIXES = ('.log', '.jsonl', '.gz', '.tar', '.zst', '.db', '.db-wal', '.db-shm', '.sqlite')
 QUEUE_CONTROLLER_KEY = re.compile(r'^\s*(?:- )?(?:ssh_key|source|script):\s')
@@ -52,6 +62,10 @@ def is_queue_config(path, text):
 
 def is_tpu_side(path):
   if STAGED_BY_JOBMAN.search(str(path)):
+    return True
+  if path.name in GRPO_STAGED and path.parent.parent.name == GRPO_DIR:
+    return True
+  if path.name in VERO_STAGED and path.parent.name == 'code' and (path.parent / 'host_setup.sh').exists():
     return True
   return any(path.name in names and str(path.parent).endswith(folder) for folder, names in TPU_SIDE_FILES.items())
 

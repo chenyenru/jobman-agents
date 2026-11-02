@@ -88,3 +88,22 @@ def test_refuses_to_run_as_the_tpu_home():
     assert 'TPU home' in str(e)
   else:
     raise AssertionError('should refuse')
+
+
+def test_grpo_and_vero_style_staged_files_are_skipped(tmp_path):
+  run = tmp_path / 'experiments/grpo-gsm8k-20260912/rlzero-beta0-fp32-r2-20261019'
+  run.mkdir(parents=True)
+  for name in ('gemma_production_entry_20260919.py', 'recipe-files.json', 'plan.json', 'prepare_and_run.sh'):
+    (run / name).write_text(f'"{OLD}/gemma4-26b-gsm8k-20260911/model-assets"\n')
+  (run / 'controller.py').write_text(f"KEY='{OLD}/.ssh/key'\n")
+  shared = run.parent / 'regional_plan.py'  # the GRPO folder itself is controller code
+  shared.write_text(f"sys.path.insert(0,'{OLD}/controller')\n")
+  code = tmp_path / 'experiments/gemma4-e4b-base-aime26-20261026/code'
+  code.mkdir(parents=True)
+  (code / 'host_setup.sh').write_text(f'uv={OLD}/.local/bin/uv\n')
+  plain = tmp_path / 'other/code'
+  plain.mkdir(parents=True)
+  (plain / 'manifest.json').write_text(f'"{OLD}/x"\n')  # no host_setup.sh: not a Vero-style bundle
+  changed, skipped, _ = tool.rewrite_tree([tmp_path], NEW, apply=True)
+  assert sorted(changed) == sorted([str(run / 'controller.py'), str(shared), str(plain / 'manifest.json')])
+  assert len(skipped) == 5 and (run / 'recipe-files.json').read_text() == f'"{OLD}/gemma4-26b-gsm8k-20260911/model-assets"\n'
