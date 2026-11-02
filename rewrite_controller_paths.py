@@ -26,7 +26,7 @@ TPU_ONLY_DIRS = ('bucket', 'qwen38-vero-sft', 'qwen38-chartqa', 'qwen35-gsm8k-gr
 TPU_SIDE_FILES = {
     'qwen38-27b-vero-sft-traces-20261024/code': {'host_setup.sh', 'manifest.json', 'make_manifest.py'},
     'budget-rerun-fp32-v5p64-20261012': {'plan.json', 'prepare_and_run.sh', 'exec_plan.py', 'gemma_production_entry_20260919.py',
-                                         'recipe-files.json'},
+                                         'recipe-files.json', 'maxtext_source.py', 'maxtext-source-manifest.json'},
 }
 # Every file a grpo-gsm8k run's bundle() stages to its TPU, in any direct child of GRPO_DIR. Run plans pin entry_sha256, and preflights
 # byte-compare recipe-files.json with the run they were cloned from (2026-11-02 rehearsal: rewriting these broke 5 entry hashes).
@@ -38,7 +38,8 @@ GRPO_STAGED = {'plan.json', 'recipe-files.json', 'prepare_and_run.sh', 'exec_pla
                'gemma_serial_residency.py', 'gemma_shard_input_fix.py', 'gemma_split_train_step.py'}
 # Vero-style supervisors (a code/ folder with host_setup.sh) run these on the TPU host; host_setup.sh is part of the bundle key.
 VERO_STAGED = {'host_setup.sh', 'manifest.json', 'make_manifest.py'}
-STAGED_BY_JOBMAN = re.compile(r'/snapshots/[^/]+/bootstrap/|/jobs/[^/]+/input/')  # run on the TPU; queue digests cover the bootstrap scripts
+STAGED_BY_JOBMAN = re.compile(r'/snapshots/[^/]+/bootstrap/|/jobs/[^/]+/input/|/maxtext-overlay/')  # run on the TPU; queue digests and
+# maxtext-source-manifest.json hashes cover these
 RECORD_SUFFIXES = ('.log', '.jsonl', '.gz', '.tar', '.zst', '.db', '.db-wal', '.db-shm', '.sqlite')
 QUEUE_CONTROLLER_KEY = re.compile(r'^\s*(?:- )?(?:ssh_key|source|script):\s')
 QUEUE_SHAPE = re.compile(r'^remote:\s*$', re.M)

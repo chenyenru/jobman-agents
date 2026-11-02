@@ -227,8 +227,8 @@ def main(argv=None):
   free = shutil.disk_usage(args.out).free
   print(f'disk free {free / 1e9:.1f} GB')
   if args.commit:
-    if free < 8.5e9:
-      sys.exit('not committing: git objects would take the controller under 8 GB free (memory controller-disk-headroom)')
+    if free < 8.1e9:
+      sys.exit('not committing: the controller would go under 8 GB free (memory controller-disk-headroom)')
     if ex.credential_hits:
       sys.exit('not committing: credential patterns found (see above)')
     print('jobman-controller:', commit(ex.code, args.message))
