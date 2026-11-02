@@ -73,11 +73,12 @@ def test_tree_skips_staged_files_records_and_keeps_modes(tmp_path):
 def test_jobman_scripts_that_run_on_tpus_are_skipped(tmp_path):
   boot = tmp_path / 'queues/q/snapshots/abc/bootstrap/000.sh'
   run = tmp_path / 'jobs/j/input/run.sh'
-  for f in (boot, run):
+  overlay = tmp_path / 'budget-rerun-fp32-v5p64-20261012/maxtext-overlay/src/maxtext/configs/c.yml'
+  for f in (boot, run, overlay):
     f.parent.mkdir(parents=True)
     f.write_text(f'cd {OLD}/work\n')
   changed, skipped, _ = tool.rewrite_tree([tmp_path], NEW, apply=True)
-  assert not changed and sorted(skipped) == sorted([str(boot), str(run)])
+  assert not changed and sorted(skipped) == sorted([str(boot), str(run), str(overlay)])
   assert boot.read_text() == f'cd {OLD}/work\n'
 
 

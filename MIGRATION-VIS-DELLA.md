@@ -217,7 +217,7 @@ It's listed so you know what will arrive.
    python3 ~/jobman-agents/export_controller.py --commit --message "Cut-over snapshot"
    ```
    It builds both repos in `~/migration-export/`, scans for credentials, and won't
-   commit below 8.5 GB free. Push each with `git push -u origin main`. Then delete
+   commit below 8.1 GB free. Push each with `git push -u origin main`. Then delete
    the checked-out files (keep `.git`), because the copies cost ~0.4 GB of the
    controller's disk headroom. 2026-11-02: 54 folders, 383 MB of files (69 MB
    packed) and 28 MB of state. Files holding a real claim token, code files
