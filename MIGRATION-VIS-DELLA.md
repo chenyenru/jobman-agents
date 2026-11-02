@@ -172,7 +172,20 @@ v6e-32 (`gs://rebecca_east5`) and of a europe-west4-a v6e-8
 
 **TPU SSH:** TPU VMs have external IPs, and the `default-allow-ssh` firewall
 rule allows port 22, so `gcloud compute tpus tpu-vm ssh` works from vis-della.
-The first SSH adds a public key to the shared project, so ask the user first.
+`tpu-vm ssh` adds its key to that one TPU only (checked 2026-11-02), so plain SSH
+to any other TPU fails, and `jobman board` and `board_activity_observer.py` use
+plain SSH. Add the key to the shared project once, with the user's OK (`gcloud
+compute ssh` does this safely, and the old VM has no per-VM block):
+```bash
+gcloud compute ssh rebecca@rebecca-us-east5-jobman-controller-2 --project=vision-mix --zone=us-east5-a --command=true
+```
+Done 2026-11-02: the key is in the project under `rebecca`, and this check passed.
+Then check plain, unattended SSH on a TPU that vis-della has never logged in to.
+It must print `rebecca`:
+```bash
+timeout 60 gcloud compute tpus tpu-vm ssh rebecca@<tpu> --project=vision-mix --zone=<zone> --worker=0 --plain --quiet --command=whoami -- -i $HOME/.ssh/google_compute_engine -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new
+```
+`--plain` drops gcloud's own `-i`, so the key has to go after `--`.
 
 **W&B:** the user runs `wandb login`. Training workers log to W&B from the
 TPUs, not through the controller.
@@ -198,7 +211,18 @@ It's listed so you know what will arrive.
    ~14 GB) to `gs://rebecca_east5/controller-outputs-<date>/`, one
    `<folder>.tar.zst` each, with a `MANIFEST.jsonl` (sha256). Do this the same
    way as the 2026-10-27 archive. Never download these on vis-della.
-3. **Code to a new private repo `chenyenru/jobman-controller`** (~100 MB, ~1¢ of egress):
+   **Steps 3 and 4 are built by `export_controller.py`** (this repo), which reads
+   only and stops nothing; it was first run for the rehearsal on 2026-11-02:
+   ```bash
+   python3 ~/jobman-agents/export_controller.py --commit --message "Cut-over snapshot"
+   ```
+   It builds both repos in `~/migration-export/`, scans for credentials, and won't
+   commit below 8.5 GB free. Push each with `git push -u origin main`. Then delete
+   the checked-out files (keep `.git`), because the copies cost ~0.4 GB of the
+   controller's disk headroom. 2026-11-02: 54 folders, 383 MB of files (69 MB
+   packed) and 28 MB of state. Files holding a real claim token, code files
+   included, go to `jobman-state` at the same relative path.
+3. **Code to a new private repo `chenyenru/jobman-controller`** (~70 MB packed, ~1¢ of egress):
    - `controller/`: central recovery, capacity handoff, status/digest code and
      configs. Not in git anywhere else.
    - `experiments/<folder>/` for each active folder: code and config only
@@ -236,8 +260,13 @@ It's listed so you know what will arrive.
 2. **Lay it out where the code expects it**, then rewrite paths:
    - `~/controller` → `~/jobman-controller/controller` (symlink)
    - each `~/<folder>` → `~/jobman-controller/experiments/<folder>`
-   - `~/.local/state/jobman` → a copy of `~/jobman-state` (a copy, so live
-     writes don't dirty the repo)
+   - `~/jobman-state/controller/` and `~/jobman-state/experiments/` copied over
+     the `~/jobman-controller` tree. These are the files that hold claim tokens.
+     Copy them; don't link them, and list them in `~/jobman-controller/.git/info/exclude`
+     (`cd ~/jobman-state && find controller experiments -type f | sed 's#^#/#' >> ~/jobman-controller/.git/info/exclude`)
+     so a later commit there can't pick up a claim token.
+   - `~/.local/state/jobman` → a copy of `~/jobman-state/local-state-jobman` (a
+     copy, so live writes don't dirty the repo)
    - unit files copied into `~/.config/systemd/user/`
    - `bin/*` linked into `~/.local/bin/`
 
