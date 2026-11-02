@@ -2,7 +2,7 @@
 - [Cross-region resume: 10-step rule](cross-region-resume-10-step-rule.md) — within 10 steps resume from the region-local checkpoint; beyond, wait for region-local capacity (HF publishing forbidden).
 - [Weekly slides: use own template](weekly-slides-use-own-template.md) — build update decks in Google Slides from a copy of the last weekly deck; Mac shortcuts
 - [MaxText inference KV cache scales with slice size](maxtext-inference-kv-cache-scales-with-slice.md) — decode batch = per_device_batch_size × devices, cache unsharded on batch; use 0.25 on v6e-32.
-- [Daily GCP budget cap](daily-gcp-budget-cap.md) — rebecca's vision-mix spend must stay <$10/day (ban risk), target <$5/day; TPUs free (TRC); storage/ops/egress are what bill.
+- [Daily GCP budget cap](daily-gcp-budget-cap.md) — rebecca's vision-mix spend must stay <$10/day (ban risk), target <$5/day; TPUs free (TRC); storage/ops/egress are what bill; BigQuery billing export live again since 10-28.
 - [Gemma GRPO fp32 restart](gemma-grpo-fp32-restart.md) — stopturn4096-fp32-v5p64-20261001: fresh run with fp32 master weights on v5p-64 (bf16 weights couldn't absorb 5e-7 updates); old bf16 controller must be stopped by the user.
 - [tunix shard_input scores wrong rows on multi-host meshes](grpo-vllm-offload-required.md) — missing global_shape re-stacks the batch; v5p-64 FSDP16xTP2 rows 64-127 got rows 0-63's ref logps (KL~10); fixed by gemma_shard_input_fix; handoff in grpo-gsm8k-20260912/STATUS.md
 - [Follow Jobman TPU replacements](follow-jobman-tpu-replacements.md) — named Jobman TPU includes its renamed recovery replacements (granted for R1-KL run 2026-10-02)
@@ -37,6 +37,6 @@
 - [DeepSeek V4.1 Flash domain run](deepseek-v41-flash-domains-run.md) — 2026-10-23 COMPLETE: 1,000 Qs (200/domain), 654/900 graded correct, $4.12; results in summary.json
 - [Qwen3.8-27B Vero ChartQA eval](qwen38-vero-chartqa-eval.md) — TOP of us-east5 pool (CHARTQA > EVAL > ...) since 10-23; vLLM-TPU 0.31.0 per-host engines; unit qwen38-27b-vero-chartqa
 - [Gemma4 E4B AIME26 repro](gemma4-e4b-aime26-repro.md) — reproduce model-card 42.5% AIME 2026 no tools; MathArena prompt, 30x16 @32k, pool AIME after VEROSFT on v5p-32 (10-25)
-- [Qwen3.8 Vero SFT distillation](qwen38-vero-sft-distillation.md) — target 60k distinct solved prompts/domain after filter; chart 71.8k / spatial 55.6k distinct after v6; v7 84562f4e re-samples 35.8k unsolved spatial; vis-della needs its >256 KB job files + state
+- [Qwen3.8 Vero SFT distillation](qwen38-vero-sft-distillation.md) — target 60k distinct solved/domain; policy survivors chart 62.4k / spatial 48.3k (10-30); v8 judge tags (manifest f3eefeec r2, tag only) HELD 10-30 over Europe parse failures; vis-della needs its >256 KB job files + state
 - [26B-A4B AIME Europe exception](gemma4-26b-a4b-aime-europe-exception.md) — that eval may use euw4 v6e-8 (files stay in Europe bucket); may delete cached Qwen on hosts if disk short (10-27)
 - [Controller archive storage map](controller-archive-storage-map.md) — 2026-10-27: old folders tarred to gs://rebecca_east5/controller-archive-20261027/ (README.md = map); code on GitHub wip/keep branches for vis-della; agent files in private repo chenyenru/jobman-agents

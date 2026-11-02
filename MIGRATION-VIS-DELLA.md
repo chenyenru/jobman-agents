@@ -241,15 +241,28 @@ It's listed so you know what will arrive.
    - unit files copied into `~/.config/systemd/user/`
    - `bin/*` linked into `~/.local/bin/`
 
+   Don't use a blanket `sed` here. **TPU logins stay `rebecca`, with home
+   `/home/rebecca`,** and these files mix TPU and controller paths. A blanket
+   replace would point TPU commands at a home that doesn't exist there, and change
+   staged, hash-checked files (a new Vero bundle key, then a full restage).
+   Back up `jobman.db`, then look at the dry run before applying:
    ```bash
-   grep -rlI '/home/rebecca' ~/jobman-controller ~/.local/state/jobman ~/.config/systemd/user \
-     | xargs sed -i 's#/home/rebecca#/home/rc1254#g'
-   sqlite3 ~/.local/state/jobman/jobman.db .dump | grep -c /home/rebecca
+   T=~/jobman-agents/rewrite_controller_paths.py
+   python3 $T --db ~/.local/state/jobman/jobman.db ~/jobman-controller ~/.local/state/jobman ~/.config/systemd/user
+   python3 $T --apply --db ~/.local/state/jobman/jobman.db ~/jobman-controller ~/.local/state/jobman ~/.config/systemd/user
    ```
-   `sed` must not touch `jobman.db`. If the count is nonzero, back up the file,
-   then `UPDATE … SET col = replace(col,'/home/rebecca','/home/rc1254')` for
-   each affected table and column. Commit the path rewrite in
-   `jobman-controller` on a `vis-della` branch.
+   - The tool doesn't touch `config_hash`, the files staged to TPUs, or
+     `manifest.json`. Check `supervisor start:` still logs Vero's manifest
+     `524926ec93aa` and bundle `fe1c3deca376a9d0`.
+   - In queue configs (YAML and `queues.config_json`) only `ssh_key`, `source` and
+     `script` move. `destination`, `mount` and `environment` run on the TPU.
+   - In state files, `TPU_ONLY_DIRS` in the tool stay put. **Before adding a run
+     with a new TPU directory or staged file, add it to `TPU_ONLY_DIRS` or
+     `TPU_SIDE_FILES`.**
+   - The tool lists what still names `/home/rebecca`. Each listed file should hold
+     only TPU-side values.
+
+   Commit the path rewrite in `jobman-controller` on a `vis-della` branch.
 3. **Egress audit before enabling anything.** Search the code that will run:
    ```bash
    grep -rnE '\b(rsync|scp)\b|tpu-vm scp|gcloud storage|gsutil|gcsfuse|storage\.Client|google\.cloud(\.| import )storage|gcsfs|tf\.io\.gfile|tail -n ?[0-9]{3,}|cat .*\.(log|jsonl)' \
@@ -271,13 +284,12 @@ It's listed so you know what will arrive.
    - **Jobman queue start/prepare:** done on Jobman branch `vis-della` (commit
      2ac5009). The bucket-region check moved onto the TPU prepare script as
      `bucket_region_check_script`.
-   - **`jobman-all-ongoing-recovery` will crash on startup.**
-     `queue-recovery-20260914/recover_all_ongoing.py:120–125` calls
-     `CloudRuntime(cfg).validate_bucket_region()`, which 2ac5009 removed, so it
-     raises `AttributeError`. Delete that startup check: the TPU-side check
-     enforces the same rule at launch. (`recover_v6e32.py:42` makes the same
-     call but never runs for this unit. About 15 one-off scripts in that folder
-     also call it; none is run by a unit.) Nothing else in this unit reads GCS.
+   - **`jobman-all-ongoing-recovery`:** fixed 2026-11-02 (code_sha
+     `51bef1a990bf74e1`, running on the old controller). The startup
+     `validate_bucket_region()` call is gone: Jobman's launch path enforces the
+     rule, on the TPU on the `vis-della` branch. (`recover_v6e32.py:42` makes the
+     same call but never runs for this unit. About 15 one-off scripts in that
+     folder also call it; none is run by a unit.) Nothing else in this unit reads GCS.
    - **`qwen35-gsm8k-sft-euw4-supervisor`:** GCS calls and output download
      fixed on sft-rl-code branch `qwen35-gsm8k-sft-vis-della` (commits 717273e
      and 415aecb, built on `b7322f1`), checked out at
@@ -302,18 +314,25 @@ It's listed so you know what will arrive.
        `0c15f4ce0064d2dd`) is `b7322f1` plus only those two fixes, with tests.
        Deploying it means restarting the unit on the old VM: the old
        controller's job, with the user's go-ahead.
-     - Egress left in this supervisor (SSH, not GCS): `cmd_sync_wandb` tars
-       every host's offline W&B folder down to the controller every 10
-       minutes, and `collect_failure` pulls ~350 KB of log tails per host per
-       failure. Both break the 64 KB rule in section 5. Fixing the W&B sync
-       means syncing from the TPU, which needs W&B credentials there: that's
-       the user's call.
+     - W&B sync moved to the TPUs (user 2026-11-02), on local branch
+       `qwen35-gsm8k-sft-tpu-wandb` (worktree
+       `~/repo/sft-rl-code-qwen35-gsm8k-visdella`, on top of
+       `qwen35-gsm8k-sft-vis-della`; check this branch out on vis-della). Each host syncs
+       its own changed offline runs to W&B. The controller reads its `wandb login`
+       key and sends it on the SSH stdin; it is never written to the TPU. Those
+       uploads bill as internet egress from the TPU (the current file is 3.7 MB,
+       re-uploaded whole on each sync while it changes, about 0.5 GB/day during
+       training at the 10-minute interval).
+     - Egress left in this supervisor (SSH, not GCS): `collect_failure` pulls
+       ~350 KB of log tails per host per failure, over the 64 KB rule in section 5.
      - `cmd_stage` copies `RECIPE['train_jsonl']` from the controller to the
        TPUs (ingress, free), so that file has to exist on vis-della.
-   - **`qwen38-27b-vero-sft-traces`:** `supervisor.py:763` (`collect`) and
-     `:1145` (`retry_uploads`) still download for jobs dispatched before the
-     2026-10-28 restart (code `8bbc3046`). Delete that legacy branch so a
-     summary with no upload location is an error, not a download.
+   - **`qwen38-27b-vero-sft-traces`:** fixed 2026-11-02 (code_sha `218b38e4a998f307`, which also has the `rebecca@` login).
+     The legacy download in `collect` and `retry_uploads` are gone; a summary with
+     no upload location now fails the part and returns its job to the queue.
+     `classify_traces.py` still reads us-east5 job files from the controller, so
+     run it on a us-east5 TPU after the move. `fail_part` still pulls ~220 KB of
+     log tails per host per failure, over the 64 KB rule in section 5.
    - **Jobman `jobman board recommend`:** fixed on Jobman's `vis-della` branch
      (commit 59f48b8). The live bucket probe is gone; the recommender no longer
      checks bucket locality, and TPU prepare stays the hard gate. The board
@@ -372,13 +391,34 @@ It's listed so you know what will arrive.
 - No polling faster than every 5 minutes per worker.
 - Example: 10 workers × 64 KB × every 5 min ≈ 185 MB/day.
 
-**Meter:** route every GCP→vis-della read (SSH output, TPU API calls) through
-one helper that appends `timestamp, source, bytes` to
-`~/controller/state/egress-<YYYYMMDD>.tsv`.
-- **At 1 GB in a UTC day:** the helper refuses new reads, recovery falls back
-  to TPU API metadata calls (TPU list/describe), and you notify the user.
-- **Over 300 MB/day for two days running:** tell the user which source is
-  using it.
+**Meter:** `controller/egress/egress_meter.py` (built 2026-11-02, tests in
+`test_egress_meter.py`) appends `timestamp, source, bytes` to
+`~/controller/state/egress-<YYYYMMDD>.tsv`. Every controller command runs `gcloud`
+from PATH, so a shim first on PATH sees all SSH and TPU calls; recovery's direct
+TPU API calls are counted inside `recover_all_ongoing.py`. It is inactive until
+installed, so the old controller stays unmetered. Counts are stdout + stderr + a
+fixed per-call overhead (SSH measured 2026-11-02), so check them against billing.
+
+Install in Phase 3, after the unit files are copied and before enabling anything:
+```bash
+python3 ~/controller/egress/egress_meter.py install-units <every unit from step 5>   # run where `gcloud` is on PATH
+python3 ~/controller/egress/egress_meter.py check-units <every unit from step 5>
+for f in ~/.profile ~/.bashrc; do echo 'export PATH=$HOME/controller/egress/bin:$PATH' >> "$f"; done   # exp-status and agent sessions
+echo 'controller/state/egress-*.tsv' >> ~/jobman-controller/.gitignore
+```
+- **At 1 GB in a UTC day, not counting recovery's TPU API responses:** the shim
+  refuses supervisors' SSH with exit 255, the code for a lost connection. TPU
+  list/describe and API calls continue, and so does Jobman's own SSH (`gcloud alpha`),
+  because its prepare path deletes the TPU on a 255 and stops the queue on any other
+  failure. Jobman jobs' output over that SSH is counted but not refused. `exp-status`
+  warns and the digest notifies the user once.
+- **Over 300 MB/day for two days running:** `exp-status` warns with the top source
+  and the digest notifies the user.
+- **Always refused (exit 77):** `gcloud storage`, and `tpu-vm scp` from a TPU.
+- **Not counted:** `gemma-grpo-fp32-budget-rerun` uses plain `ssh`, which bypasses the shim.
+- **Expect a warning from recovery alone:** on 2026-10-28 it used ~590 MB/day of TPU
+  API responses, over the 300 MB target. Whether Google bills those as egress is
+  unverified; check billing before tuning its polling.
 
 Comparison: the old VM received ~14 GB/day. That pattern from vis-della would
 be ~$1.65/day, which is why the caps and the audit in Phase 3 step 3 matter.
@@ -402,10 +442,27 @@ The user's overall GCP spend limit is under $10/day, target under $5.
   `exp-status` and `jobman board`, and update AGENTS.md once the vis-della unit
   set is final.
 - vis-della (della-vis2) has `Linger=yes`: the user enabled it on 2026-10-28.
-  Whether Princeton allows a long-running controller there is unconfirmed;
-  ask Taiming Lu or cses@princeton.edu.
-- The egress meter helper doesn't exist yet. Build it in Phase 3 step 3,
-  before enabling units.
+  Princeton allows a long-running controller there (user, 2026-11-02).
+- **SSH user on vis-della (fixed 2026-11-02).** Every unit in the Phase 2 list logs
+  in to TPUs as `rebecca@` (Jobman through `remote.user`; the others through a
+  `TPU_USER` constant), so runs staged under `/home/rebecca` stay usable.
+  Checked here: `rebecca@` SSH and scp on a live TPU, and Vero restarted on the
+  same bundle and manifest. Never run from vis-della, so check there first with
+  the user's OK (it may add a key to the shared project):
+  ```bash
+  gcloud compute tpus tpu-vm ssh rebecca@<tpu> --zone=<zone> --worker=0 --command=whoami
+  ```
+  It must print `rebecca`.
+- **Scripts no unit runs weren't changed.** About 70 other Python files under
+  `controller/`, `queue-recovery-20260914/` and `grpo-gsm8k-20260912/` call
+  `tpu-vm ssh` or `scp`, and many pass no user. The rewrite tool also moves their
+  TPU-side paths. Before reviving one from vis-della, add `TPU_USER` and a TPU home
+  the way `qwen38-27b-vero-sft-traces-20261024/code/supervisor.py` does.
+- Controller-side `gcloud storage` calls remain in inactive scripts that ship in
+  `controller/` (`central-recovery-20260920/{regional_reads,gemma_regional_bridge,hf_bridge,prepare_deepscaler_relay}.py`,
+  `four-experiments-20260905/v4_recovery.py`). No unit runs them, and the shim would refuse them.
+- `qwen35-gsm8k-sft-vis-della` work adds `hold_for_lost_ssh`: a failed SSH no longer
+  stops a healthy run for up to 26 h. The other supervisors weren't changed.
 - Phase 2 hasn't happened. `jobman-controller` and `jobman-state` don't exist
   yet. They're created by the old-controller session when the user starts the
   cut-over.
