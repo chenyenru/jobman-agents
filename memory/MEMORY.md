@@ -33,7 +33,7 @@
 - [Gemma4 OpenR1-Math full SFT](gemma4-openr1-math-sft-run.md) — 1 full-data OpenR1 run, grid-first order, linear decay, 16k, 1 epoch; pinned 78/156/312/624/1248; ACTIVE; first in the east5 pool (SFT > A > B > C) once pool.json lists it (10-22)
 - [KL-off RL-Zero GSM8K eval](rlzero-beta0-gsm8k-eval.md) — r1 s233 GSM8K held-out (RL prompt + standard), registered 10-23, TOP of us-east5 pool (EVAL > SFT > A > B > C); remove EVAL from pool.json when done
 - [Status command + direct reporting](status-command-and-direct-reporting.md) — answer status with `exp-status`; hourly digest session pushes changes; run sessions push-notify the user directly
-- [Controller disk headroom](controller-disk-headroom.md) — 10-23 03:34 disk-full silently halted TPU recovery; keep >8 GB free, check status freshness not just is-active
+- [Controller disk headroom](controller-disk-headroom.md) — 10-23 disk-full silently halted TPU recovery; keep >8 GB free, check status freshness; 11-05 growth = VS Code server builds, Claude /tmp scratch, syslog
 - [DeepSeek V4.1 Flash domain run](deepseek-v41-flash-domains-run.md) — 2026-10-23 COMPLETE: 1,000 Qs (200/domain), 654/900 graded correct, $4.12; results in summary.json
 - [Qwen3.8-27B Vero ChartQA eval](qwen38-vero-chartqa-eval.md) — TOP of us-east5 pool (CHARTQA > EVAL > ...) since 10-23; vLLM-TPU 0.31.0 per-host engines; unit qwen38-27b-vero-chartqa
 - [Gemma4 E4B AIME26 repro](gemma4-e4b-aime26-repro.md) — reproduce model-card 42.5% AIME 2026 no tools; MathArena prompt, 30x16 @32k, pool AIME after VEROSFT on v5p-32 (10-25)

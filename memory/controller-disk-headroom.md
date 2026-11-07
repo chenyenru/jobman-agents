@@ -20,3 +20,11 @@ The fix: `concurrent_recovery.py` now catches OSError/ValueError around the stat
 - Deleting large dirs still needs the user's OK.
 
 Related: [[controller-log-retention]], [[status-command-and-direct-reporting]].
+
+**2026-11-05 cleanup (6.8 → 11.6 GB free):** free space dropped about 0.5 GB/day. Where it went:
+- VS Code remote server builds in `~/.vscode-server/cli/servers/` (~650 MB per update; four had piled up). This is the biggest recurring source.
+- Claude session scratch dirs in `/tmp/claude-1006/-home-rebecca/<session>/` (2 GB idle, e.g. an orbax-venv).
+- `/var/log/syslog.1` left uncompressed (310 MB) by delaycompress; syslog grows ~45 MB/day from timer start/finish lines.
+- Disabled snap revisions.
+
+What was done, with the user's approval: deleted the two oldest VS Code builds, the 58 idle scratch dirs (no open handles), and the completed-run bundles; gzipped syslog.1; removed the disabled snaps. Paused-run bundles were archived to `gs://rebecca_east5/controller-archive-20261027/bundles-20261105/` (README addendum). Gotcha: `pgrep -f '<pattern>'` inside a bash -c script matches the script itself.
