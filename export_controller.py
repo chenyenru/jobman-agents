@@ -140,7 +140,8 @@ class Export:
     for unit in sorted((HOME / '.config/systemd/user').iterdir()):
       if unit.is_file() and unit.suffix in ('.service', '.timer'):
         self.put(unit, self.code / 'systemd' / unit.name)
-    for name, src in (('exp-status', HOME / 'controller/status/status.py'), ('safe-local-log-cleanup.py', HOME / '.local/bin/safe-local-log-cleanup.py')):
+    for name, src in (('exp-status', HOME / 'controller/status/status.py'), ('safe-local-log-cleanup.py', HOME / '.local/bin/safe-local-log-cleanup.py'),
+                      ('prune-disposable-dirs.sh', HOME / '.local/bin/prune-disposable-dirs.sh')):
       self.put(src.resolve(), self.code / 'bin' / name)
     for src in sorted((HOME / 'repo/jobman/tests/fixtures/board_capacity').glob('*.sh')):
       self.put(src, self.code / 'jobman-test-fixtures/board_capacity' / src.name)

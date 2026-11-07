@@ -244,6 +244,13 @@ It's listed so you know what will arrive.
      Its resume point `supervisor-state.json` (~3.7 MB, contains claim tokens)
      goes in `jobman-state` (step 4), not this repo. Details: memory
      `qwen38-vero-sft-distillation`.
+     Its unit runs under the pt98k eval venv here, which does not move. The
+     supervisor needs only Python 3.12 and `wandb==0.28.0` (`jobman_ops.py` runs as
+     a subprocess under `~/.venvs/jobman-v4`), so on vis-della:
+     `uv venv ~/.venvs/vero-supervisor --python 3.12 && uv pip install --python ~/.venvs/vero-supervisor/bin/python wandb==0.28.0`,
+     then point `ExecStart` at `~/.venvs/vero-supervisor/bin/python` in the
+     installed unit and the experiment's `systemd/` copy (rehearsed 2026-11-02;
+     manifest and bundle hashes unchanged).
 4. **Live Jobman state to a separate private repo `chenyenru/jobman-state`.**
    After `PRAGMA wal_checkpoint(TRUNCATE)` on `jobman.db` (~11 MB), push it with
    `control-board.yaml` and the small JSON assignment and observation files
@@ -362,6 +369,12 @@ It's listed so you know what will arrive.
      `classify_traces.py` still reads us-east5 job files from the controller, so
      run it on a us-east5 TPU after the move. `fail_part` still pulls ~220 KB of
      log tails per host per failure, over the 64 KB rule in section 5.
+   - **`gemma-grpo-fp32-budget-rerun`:** `archive_worker_logs` copied whole worker
+     logs from all 8 workers per failure (12 MB each seen in sibling runs). Capped
+     2026-11-02 to the first 1 MB and last 8 MB per worker (at most 72 MB per
+     failure); code_sha `c94af448a19d1360`. It needs no `source.tar.gz` or
+     `deployment.tar` any more: the TPU rebuilds MaxText from GitHub
+     (`maxtext_source.py`) and `bundle()` writes `deployment.tar` itself.
    - **Jobman `jobman board recommend`:** fixed on Jobman's `vis-della` branch
      (commit 59f48b8). The live bucket probe is gone; the recommender no longer
      checks bucket locality, and TPU prepare stays the hard gate. The board
