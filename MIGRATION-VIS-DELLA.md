@@ -460,21 +460,35 @@ echo 'controller/state/egress-*.tsv' >> ~/jobman-controller/.gitignore
   refuses supervisors' SSH with exit 255, the code for a lost connection. TPU
   list/describe and API calls continue, and so does Jobman's own SSH (`gcloud alpha`),
   because its prepare path deletes the TPU on a 255 and stops the queue on any other
-  failure. Jobman jobs' output over that SSH is counted but not refused. `exp-status`
-  warns and the digest notifies the user once.
+  failure. Jobman jobs' output over that SSH is counted but not refused. A capped SSH
+  call that crosses 1 GB while running is stopped (255). `exp-status` warns and the
+  digest notifies the user once.
+- **Any single SSH call over 32 MB is stopped (255),** Jobman's included (2026-11-07).
 - **Over 300 MB/day for two days running:** `exp-status` warns with the top source
   and the digest notifies the user.
 - **Always refused (exit 77):** `gcloud storage`, and `tpu-vm scp` from a TPU.
-- **Not counted:** `gemma-grpo-fp32-budget-rerun` uses plain `ssh`, which bypasses the shim.
-  So does `board_activity_observer.py`, which is why `jobman-board-activity` stays off.
+- **Plain `ssh` bypasses the shim:** `gemma-grpo-fp32-budget-rerun` counts its own
+  bytes (`egress_meter.add`, source `gemma-grpo-fp32-budget-rerun/ssh`) but is not
+  refused at the cap. `board_activity_observer.py` counts nothing, which is why
+  `jobman-board-activity` stays off.
 - **Jobman jobs (2026-11-07, Jobman `vis-della`):** a job's output stays in
   `~/.local/state/jobman/jobs/<job>/attempt-<n>/worker-<i>.log` on the TPU; only its
-  last 64 KiB comes back, at exit, into the local `worker-<i>.log`. Before this, every
-  worker streamed its full output for the whole job. The SSH watchdog reads the
-  shared zone listing (60 s cache) instead of a describe per worker every 30 s.
-- **API calls are undercounted:** `API_OVERHEAD` is 2,000 bytes per call, but a
-  queued-resources list was ~3–4 KB gzipped (~85 KB raw) on 2026-11-07, before
-  TLS. Trust billing over the meter for TPU API traffic.
+  last 64 KiB comes back, at exit, into the local `worker-<i>.log`. A keepalive byte
+  every 30 s kills the job's process group if its SSH session is gone, so a dropped
+  connection never leaves a job running on a TPU Jobman reuses. The SSH watchdog reads
+  the shared zone listing (60 s cache, failures cached 30 s, 60 s timeout per call);
+  while listing fails it does an exact describe per TPU at most every 5 minutes.
+- **`jobman queue start` refuses to reset live slots (2026-11-07):** a normal start
+  deletes every slot that isn't ABSENT, so it now stops with an error when any exist.
+  Use `--adopt-existing` (keep and monitor them) or `--reset-existing` (delete them).
+- **Polling cadence (2026-11-07):** the fp32 controller and the Vero supervisor poll
+  each worker every 5 minutes and send log tails only for exited or stalled workers
+  (fp32: every 45 s only from launch until production release, at most 2 h). Their
+  zone listings are reused for 5 minutes. Recovery retries a deliberately stopped
+  queue's slots every 10 minutes, not every 2 s.
+- **Meter estimate:** other gcloud calls count 6,000 bytes plus a quarter of what they
+  print (a queued-resources list was ~85 KB as JSON and ~3.9 KB gzipped on 2026-11-07).
+  Trust billing over the meter for TPU API traffic.
 - **Expect a warning from recovery alone:** on 2026-10-28 it used ~590 MB/day of TPU
   API responses, over the 300 MB target. Whether Google bills those as egress is
   unverified; check billing before tuning its polling.
