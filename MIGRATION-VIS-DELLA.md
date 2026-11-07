@@ -397,8 +397,14 @@ It's listed so you know what will arrive.
 4. **Merge `vis-della` into `main`** in jobman-agents and push.
 5. **Enable units one at a time,** only those in the Phase 2 list, starting with
    `jobman-board` and `jobman-all-ongoing-recovery`. Skip `cloud-log-cleanup`
-   (it cleans the old VM's GCP logs). Leave the other ~100 unit files (finished
-   or cancelled runs) disabled.
+   (it cleans the old VM's GCP logs) and `jobman-board-activity` (dashboard-only
+   telemetry: plain `ssh` to every host of every active run every 30 s, with up to
+   16 KB of log tail each, none of it metered; no supervisor reads it). Leave the
+   other ~100 unit files (finished or cancelled runs) disabled.
+   `jobman-board-reconcile` runs every 5 minutes, not every 30 s (2026-11-07):
+   its two TPU API lists per zone were ~190 KB raw per pass, mostly 90 old
+   queued resources. Board rows then show "aging"; run `jobman board reconcile`
+   before assigning a TPU in the UI.
 6. **Confirm the new code is running** (per AGENTS.md): after starting each
    controller, check its status file reports the new `controller.code_sha`.
    Run each supervisor's `test_preflight.py` where one exists.
@@ -460,6 +466,15 @@ echo 'controller/state/egress-*.tsv' >> ~/jobman-controller/.gitignore
   and the digest notifies the user.
 - **Always refused (exit 77):** `gcloud storage`, and `tpu-vm scp` from a TPU.
 - **Not counted:** `gemma-grpo-fp32-budget-rerun` uses plain `ssh`, which bypasses the shim.
+  So does `board_activity_observer.py`, which is why `jobman-board-activity` stays off.
+- **Jobman jobs (2026-11-07, Jobman `vis-della`):** a job's output stays in
+  `~/.local/state/jobman/jobs/<job>/attempt-<n>/worker-<i>.log` on the TPU; only its
+  last 64 KiB comes back, at exit, into the local `worker-<i>.log`. Before this, every
+  worker streamed its full output for the whole job. The SSH watchdog reads the
+  shared zone listing (60 s cache) instead of a describe per worker every 30 s.
+- **API calls are undercounted:** `API_OVERHEAD` is 2,000 bytes per call, but a
+  queued-resources list was ~3–4 KB gzipped (~85 KB raw) on 2026-11-07, before
+  TLS. Trust billing over the meter for TPU API traffic.
 - **Expect a warning from recovery alone:** on 2026-10-28 it used ~590 MB/day of TPU
   API responses, over the 300 MB target. Whether Google bills those as egress is
   unverified; check billing before tuning its polling.
