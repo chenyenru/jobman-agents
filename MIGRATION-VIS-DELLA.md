@@ -275,7 +275,9 @@ It's listed so you know what will arrive.
    - `~/.local/state/jobman` → a copy of `~/jobman-state/local-state-jobman` (a
      copy, so live writes don't dirty the repo)
    - unit files copied into `~/.config/systemd/user/`
-   - `bin/*` linked into `~/.local/bin/`
+   - `bin/*` linked into `~/.local/bin/`, except `exp-status`: link it to
+     `~/controller/status/status.py` (`bin/exp-status` is the export's copy; run
+     from `bin/` it can't find `sources.json` and crashes)
 
    Don't use a blanket `sed` here. **TPU logins stay `rebecca`, with home
    `/home/rebecca`,** and these files mix TPU and controller paths. A blanket
