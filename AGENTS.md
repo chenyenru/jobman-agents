@@ -32,6 +32,18 @@
 - Use already-available compatible idle capacity, including larger topologies.
   If none is available, keep work pending for automatic launch. Do not reclaim
   inference capacity, preempt training, or provision new TPUs for this purpose.
+- Only ACTIVE experiments own TPU slots (user, 2026-11-28). A Jobman assignment
+  or reservation left by a COMPLETED, ABANDONED or PAUSED experiment is stale and
+  the slot is free; release it rather than reporting "no TPU available". A slot
+  is available when its node is READY and every host is idle, not when its
+  ownership is clear. When nothing is free, name the cause: no READY node, or
+  held by a named ACTIVE experiment.
+- Training reads and writes the bucket of the region it runs in (user,
+  2026-11-28): rebecca_east5, rebecca_europe_west4, rebecca_central1,
+  rebecca_central2 or rebecca_asia_northeast1. Stage inputs into that bucket from
+  an in-region VM before training there; change region only by resuming from a
+  checkpoint already in that region. Evals are exempt from the bucket
+  requirement, not from the no-cross-region-copy rules.
 - For an explicitly selected TPU, launch when READY and devices are idle.
   Do not add a separate ownership audit, classify unrelated system processes,
   or block on stale Jobman claims; reconcile bookkeeping as part of launch.
